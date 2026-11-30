@@ -61,7 +61,12 @@ class CanvasViewModel: ObservableObject {
             }
         } else if style == .particles && now - lastParticleSpawnTime > 0.03 && dragState.velocity > 10 {
             lastParticleSpawnTime = now
-            let colors: [Color] = [.zenGlow, .zenAccent, .white.opacity(0.9), .zenGlow.opacity(0.8)]
+            let colors: [Color] = [
+                texture.accentPrimary,
+                texture.accentSecondary,
+                .white.opacity(0.95),
+                .zenAuroraViolet.opacity(0.85)
+            ]
             let count = Int(max(1, min(4, dragState.velocity / 150)))
             for _ in 0..<count {
                 let angle = Double.random(in: 0...2 * .pi)

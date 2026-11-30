@@ -9,55 +9,88 @@ struct CanvasView: View {
 
     var body: some View {
         let pulsingActive = isPulsing && !reduceMotion
+        let activeTexture = appState.preferences.selectedTexture
+        let activeStyle = appState.preferences.activeVisualStyle(for: activeTexture)
 
         GeometryReader { geometry in
             ZStack {
-                // Background dark zen palette with ambient meditative breathing glow
+                // Texture-reactive obsidian aurora & sacred resonance geometry
                 ZStack {
-                    Color.zenDarkBackground
-                        .ignoresSafeArea()
-                    
+                    ZenAuroraBackdrop(
+                        primaryColor: activeTexture.accentPrimary,
+                        secondaryColor: activeTexture.accentSecondary,
+                        tertiaryColor: .zenAuroraViolet,
+                        intensity: 0.9,
+                        showMicroGrid: true
+                    )
+
+                    // Concentric holographic resonance rings
+                    ForEach(0..<3, id: \.self) { index in
+                        let baseSize: CGFloat = 210 + CGFloat(index) * 95
+                        Circle()
+                            .stroke(
+                                LinearGradient(
+                                    colors: [
+                                        activeTexture.accentPrimary.opacity(0.11 - Double(index) * 0.025),
+                                        activeTexture.accentSecondary.opacity(0.05),
+                                        Color.clear
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                style: index == 1
+                                    ? StrokeStyle(lineWidth: 1, dash: [4, 7])
+                                    : StrokeStyle(lineWidth: 1)
+                            )
+                            .frame(width: baseSize, height: baseSize)
+                            .scaleEffect(pulsingActive ? 1.04 : 0.96)
+                            .position(x: geometry.size.width * 0.5, y: geometry.size.height * 0.48)
+                    }
+
+                    // Ambient pulsing center core
                     Circle()
                         .fill(
                             RadialGradient(
                                 gradient: Gradient(colors: [
-                                    Color.zenGlow.opacity(pulsingActive ? 0.12 : 0.08),
-                                    Color.zenAccent.opacity(pulsingActive ? 0.05 : 0.03),
+                                    activeTexture.accentPrimary.opacity(pulsingActive ? 0.16 : 0.10),
+                                    activeTexture.accentSecondary.opacity(pulsingActive ? 0.06 : 0.03),
                                     Color.clear
                                 ]),
                                 center: .center,
-                                startRadius: 20,
-                                endRadius: pulsingActive ? 220 : 180
+                                startRadius: 16,
+                                endRadius: pulsingActive ? 225 : 185
                             )
                         )
-                        .frame(width: pulsingActive ? 440 : 360, height: pulsingActive ? 440 : 360)
-                        .position(x: geometry.size.width * 0.5, y: geometry.size.height * 0.45)
-                        .animation(reduceMotion ? nil : .easeInOut(duration: 4.5).repeatForever(autoreverses: true), value: pulsingActive)
-                        .onAppear {
-                            if !reduceMotion {
-                                isPulsing = true
-                            }
-                        }
-                        .onChange(of: reduceMotion) { isReduced in
-                            isPulsing = !isReduced
-                        }
+                        .frame(width: pulsingActive ? 450 : 370, height: pulsingActive ? 450 : 370)
+                        .position(x: geometry.size.width * 0.5, y: geometry.size.height * 0.48)
+                }
+                .animation(
+                    reduceMotion ? nil : .easeInOut(duration: 4.5).repeatForever(autoreverses: true),
+                    value: pulsingActive
+                )
+                .onAppear {
+                    if !reduceMotion {
+                        isPulsing = true
+                    }
+                }
+                .onChange(of: reduceMotion) { isReduced in
+                    isPulsing = !isReduced
                 }
 
                 // Active Finger Trail / Visual Feedback
                 FingerTrailView(
                     dragState: viewModel.dragState,
-                    style: appState.preferences.activeVisualStyle(for: appState.preferences.selectedTexture),
+                    style: activeStyle,
                     touchPoints: viewModel.touchPoints,
                     ripples: viewModel.activeRipplePoints,
-                    particles: viewModel.activeParticles
+                    particles: viewModel.activeParticles,
+                    accentPrimary: activeTexture.accentPrimary,
+                    accentSecondary: activeTexture.accentSecondary
                 )
 
                 // 3-Finger Tap Gesture Recognizer Layer
                 ThreeFingerTapOverlay {
-                    viewModel.onDragEnded(texture: appState.preferences.selectedTexture, preferences: appState.preferences)
-                    withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.8)) {
-                        appState.isMenuPresented.toggle()
-                    }
+                    presentMenu()
                 }
             }
             .contentShape(Rectangle())
@@ -66,10 +99,7 @@ struct CanvasView: View {
             .accessibilityHint(Text("accessibility.canvas.hint"))
             .accessibilityAddTraits(.allowsDirectInteraction)
             .accessibilityAction(.magicTap) {
-                viewModel.onDragEnded(texture: appState.preferences.selectedTexture, preferences: appState.preferences)
-                withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.8)) {
-                    appState.isMenuPresented.toggle()
-                }
+                presentMenu()
             }
             .gesture(
                 DragGesture(minimumDistance: 0)
@@ -77,10 +107,7 @@ struct CanvasView: View {
                         // Edge swipe check: if swipe starts near right edge and moves left, open menu
                         if value.startLocation.x > geometry.size.width - 35 && value.translation.width < -50 {
                             if !appState.isMenuPresented {
-                                viewModel.onDragEnded(texture: appState.preferences.selectedTexture, preferences: appState.preferences)
-                                withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.8)) {
-                                    appState.isMenuPresented = true
-                                }
+                                presentMenu()
                             }
                             return
                         }
@@ -88,32 +115,110 @@ struct CanvasView: View {
                         viewModel.onDragChanged(
                             value: value,
                             canvasSize: geometry.size,
-                            texture: appState.preferences.selectedTexture,
+                            texture: activeTexture,
                             preferences: appState.preferences
                         )
                     }
-                    .onEnded { value in
-                        viewModel.onDragEnded(texture: appState.preferences.selectedTexture, preferences: appState.preferences)
+                    .onEnded { _ in
+                        viewModel.onDragEnded(texture: activeTexture, preferences: appState.preferences)
                     }
             )
+            .overlay(alignment: .top) {
+                floatingHudBar(for: activeTexture)
+                    .padding(.horizontal, 18)
+                    .padding(.top, 10)
+            }
             .sheet(isPresented: $appState.isMenuPresented) {
                 MenuOverlayView()
                     .environmentObject(appState)
             }
             .onChange(of: appState.isMenuPresented) { isPresented in
                 if isPresented {
-                    viewModel.onDragEnded(texture: appState.preferences.selectedTexture, preferences: appState.preferences)
+                    viewModel.onDragEnded(texture: activeTexture, preferences: appState.preferences)
                 }
             }
             .onChange(of: appState.isStorePresented) { isPresented in
                 if isPresented {
-                    viewModel.onDragEnded(texture: appState.preferences.selectedTexture, preferences: appState.preferences)
+                    viewModel.onDragEnded(texture: activeTexture, preferences: appState.preferences)
                 }
             }
         }
         .sheet(isPresented: $appState.isStorePresented) {
             StoreView()
                 .environmentObject(appState)
+        }
+    }
+
+    @ViewBuilder
+    private func floatingHudBar(for texture: HapticTexture) -> some View {
+        HStack {
+            Button {
+                appState.selectedMenuTab = .textures
+                presentMenu()
+            } label: {
+                HStack(spacing: 8) {
+                    Circle()
+                        .fill(texture.accentPrimary)
+                        .frame(width: 7, height: 7)
+                        .shadow(color: texture.accentPrimary, radius: 5)
+
+                    Image(systemName: texture.iconName)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(texture.accentGradient)
+
+                    Text(texture.displayNameKey)
+                        .font(.system(.caption, design: .rounded, weight: .semibold))
+                        .foregroundColor(.white.opacity(0.94))
+                        .lineLimit(1)
+
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundColor(.zenTextSecondary)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
+                .background(
+                    Capsule()
+                        .fill(.ultraThinMaterial)
+                        .overlay(Capsule().fill(Color.zenCardBackground.opacity(0.75)))
+                )
+                .overlay(
+                    Capsule()
+                        .strokeBorder(LinearGradient.zenGlassBorder(accent: texture.accentPrimary), lineWidth: 1)
+                )
+                .shadow(color: Color.black.opacity(0.35), radius: 10, x: 0, y: 4)
+            }
+            .buttonStyle(.plain)
+
+            Spacer()
+
+            Button {
+                presentMenu()
+            } label: {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(LinearGradient.zenPrimary)
+                    .frame(width: 36, height: 36)
+                    .background(
+                        Circle()
+                            .fill(.ultraThinMaterial)
+                            .overlay(Circle().fill(Color.zenCardBackground.opacity(0.75)))
+                    )
+                    .overlay(
+                        Circle()
+                            .strokeBorder(LinearGradient.zenGlassBorder(accent: .zenGlow), lineWidth: 1)
+                    )
+                    .shadow(color: Color.black.opacity(0.35), radius: 10, x: 0, y: 4)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("menu.title"))
+        }
+    }
+
+    private func presentMenu() {
+        viewModel.onDragEnded(texture: appState.preferences.selectedTexture, preferences: appState.preferences)
+        withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.8)) {
+            appState.isMenuPresented = true
         }
     }
 }

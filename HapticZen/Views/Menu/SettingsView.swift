@@ -4,257 +4,266 @@ struct SettingsView: View {
     @EnvironmentObject private var appState: AppState
 
     var body: some View {
-        Form {
-            Section {
-                Toggle(isOn: $appState.preferences.isHapticsEnabled) {
-                    HStack {
-                        Image(systemName: "hand.tap.fill")
-                            .foregroundColor(.zenGlow)
-                        Text("settings.haptics.enable")
-                            .font(.system(.subheadline, design: .rounded, weight: .medium))
-                            .foregroundColor(.white)
-                    }
-                }
-                .tint(.zenGlow)
-                .padding(.vertical, 2)
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 18) {
+                // Module 1: Sensory Feedback
+                moduleSection(
+                    icon: "waveform.path.ecg",
+                    accent: .zenGlow,
+                    title: "settings.header.feedback"
+                ) {
+                    VStack(spacing: 16) {
+                        glassToggle(
+                            icon: "hand.tap.fill",
+                            accent: .zenGlow,
+                            title: "settings.haptics.enable",
+                            isOn: $appState.preferences.isHapticsEnabled
+                        )
 
-                if appState.preferences.isHapticsEnabled {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Image(systemName: "waveform")
-                                .foregroundColor(.zenGlow)
-                            Text("settings.haptics.intensity")
-                                .font(.system(.subheadline, design: .rounded, weight: .medium))
-                                .foregroundColor(.white)
-                            Spacer()
-                            Text(String(format: "%.0f%%", appState.preferences.hapticIntensityMultiplier * 100))
-                                .font(.system(.footnote, design: .monospaced, weight: .semibold))
-                                .foregroundColor(.zenGlow)
+                        if appState.preferences.isHapticsEnabled {
+                            Divider().background(Color.white.opacity(0.08))
+
+                            sliderRow(
+                                icon: "waveform",
+                                accent: .zenGlow,
+                                title: "settings.haptics.intensity",
+                                value: $appState.preferences.hapticIntensityMultiplier,
+                                range: 0.2...1.5,
+                                step: 0.1
+                            )
+
+                            Divider().background(Color.white.opacity(0.08))
+
+                            sliderRow(
+                                icon: "bolt.fill",
+                                accent: .zenAuroraViolet,
+                                title: "settings.haptics.sharpness",
+                                value: $appState.preferences.hapticSharpnessMultiplier,
+                                range: 0.2...2.0,
+                                step: 0.1
+                            )
                         }
-                        Slider(value: $appState.preferences.hapticIntensityMultiplier, in: 0.2...1.5, step: 0.1)
-                            .tint(.zenGlow)
-                    }
-                    .padding(.vertical, 4)
 
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Image(systemName: "bolt.fill")
-                                .foregroundColor(.zenGlow)
-                            Text("settings.haptics.sharpness")
-                                .font(.system(.subheadline, design: .rounded, weight: .medium))
-                                .foregroundColor(.white)
-                            Spacer()
-                            Text(String(format: "%.0f%%", appState.preferences.hapticSharpnessMultiplier * 100))
-                                .font(.system(.footnote, design: .monospaced, weight: .semibold))
-                                .foregroundColor(.zenGlow)
-                        }
-                        Slider(value: $appState.preferences.hapticSharpnessMultiplier, in: 0.2...2.0, step: 0.1)
-                            .tint(.zenGlow)
-                    }
-                    .padding(.vertical, 4)
-                }
+                        Divider().background(Color.white.opacity(0.08))
 
-                Toggle(isOn: $appState.preferences.isAudioEnabled) {
-                    HStack {
-                        Image(systemName: "speaker.wave.2.fill")
-                            .foregroundColor(.zenGlow)
-                        Text("settings.audio.enable")
-                            .font(.system(.subheadline, design: .rounded, weight: .medium))
-                            .foregroundColor(.white)
-                    }
-                }
-                .tint(.zenGlow)
-                .padding(.vertical, 2)
+                        glassToggle(
+                            icon: "speaker.wave.2.fill",
+                            accent: .zenAuroraTeal,
+                            title: "settings.audio.enable",
+                            isOn: $appState.preferences.isAudioEnabled
+                        )
 
-                if appState.preferences.isAudioEnabled {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Image(systemName: "slider.horizontal.3")
-                                .foregroundColor(.zenGlow)
-                            Text("settings.audio.volume")
-                                .font(.system(.subheadline, design: .rounded, weight: .medium))
-                                .foregroundColor(.white)
-                            Spacer()
-                            Text(String(format: "%.0f%%", appState.preferences.audioVolume * 100))
-                                .font(.system(.footnote, design: .monospaced, weight: .semibold))
-                                .foregroundColor(.zenGlow)
-                        }
-                        Slider(value: $appState.preferences.audioVolume, in: 0.0...1.0, step: 0.05)
-                            .tint(.zenGlow)
-                    }
-                    .padding(.vertical, 4)
+                        if appState.preferences.isAudioEnabled {
+                            Divider().background(Color.white.opacity(0.08))
 
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Image(systemName: "tuningfork")
-                                .foregroundColor(.zenGlow)
-                            Text("settings.audio.pitch")
-                                .font(.system(.subheadline, design: .rounded, weight: .medium))
-                                .foregroundColor(.white)
-                            Spacer()
-                            Text(String(format: "%.0f%%", appState.preferences.audioPitchSensitivity * 100))
-                                .font(.system(.footnote, design: .monospaced, weight: .semibold))
-                                .foregroundColor(.zenGlow)
-                        }
-                        Slider(value: $appState.preferences.audioPitchSensitivity, in: 0.5...2.0, step: 0.1)
-                            .tint(.zenGlow)
-                    }
-                    .padding(.vertical, 4)
+                            sliderRow(
+                                icon: "slider.horizontal.3",
+                                accent: .zenGlow,
+                                title: "settings.audio.volume",
+                                value: $appState.preferences.audioVolume,
+                                range: 0.0...1.0,
+                                step: 0.05
+                            )
 
-                    Picker(selection: $appState.preferences.selectedSoundscapeID) {
-                        ForEach(Soundscape.allCases) { soundscape in
-                            Text(soundscape.titleKey).tag(soundscape.id)
-                        }
-                    } label: {
-                        HStack {
-                            Image(systemName: "cloud.rain.fill")
-                                .foregroundColor(.zenGlow)
-                            Text("settings.audio.soundscape")
-                                .font(.system(.subheadline, design: .rounded, weight: .medium))
-                        }
-                    }
-                    .pickerStyle(.menu)
+                            Divider().background(Color.white.opacity(0.08))
 
-                    if appState.preferences.selectedSoundscapeID != Soundscape.none.id {
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                Image(systemName: "speaker.wave.1.fill")
-                                    .foregroundColor(.zenGlow)
-                                Text("settings.soundscape.volume")
-                                    .font(.system(.subheadline, design: .rounded, weight: .medium))
-                                    .foregroundColor(.white)
-                                Spacer()
-                                Text(String(format: "%.0f%%", appState.preferences.soundscapeVolume * 100))
-                                    .font(.system(.footnote, design: .monospaced, weight: .semibold))
-                                    .foregroundColor(.zenGlow)
+                            sliderRow(
+                                icon: "tuningfork",
+                                accent: .zenAuroraViolet,
+                                title: "settings.audio.pitch",
+                                value: $appState.preferences.audioPitchSensitivity,
+                                range: 0.5...2.0,
+                                step: 0.1
+                            )
+
+                            Divider().background(Color.white.opacity(0.08))
+
+                            glassPicker(
+                                icon: "cloud.rain.fill",
+                                accent: .zenAuroraTeal,
+                                title: "settings.audio.soundscape",
+                                selection: $appState.preferences.selectedSoundscapeID
+                            ) {
+                                ForEach(Soundscape.allCases) { soundscape in
+                                    Text(soundscape.titleKey).tag(soundscape.id)
+                                }
                             }
-                            Slider(value: $appState.preferences.soundscapeVolume, in: 0.0...1.0, step: 0.05)
-                                .tint(.zenGlow)
-                        }
-                        .padding(.vertical, 4)
 
-                        Picker(selection: $appState.preferences.sleepTimerMinutes) {
-                            Text("settings.soundscape.sleepTimer.off").tag(0)
-                            ForEach(UserPreferences.sleepTimerOptions.filter { $0 > 0 }, id: \.self) { minutes in
+                            if appState.preferences.selectedSoundscapeID != Soundscape.none.id {
+                                Divider().background(Color.white.opacity(0.08))
+
+                                sliderRow(
+                                    icon: "speaker.wave.1.fill",
+                                    accent: .zenAuroraTeal,
+                                    title: "settings.soundscape.volume",
+                                    value: $appState.preferences.soundscapeVolume,
+                                    range: 0.0...1.0,
+                                    step: 0.05
+                                )
+
+                                Divider().background(Color.white.opacity(0.08))
+
+                                glassPicker(
+                                    icon: "moon.zzz.fill",
+                                    accent: .zenAuroraViolet,
+                                    title: "settings.soundscape.sleepTimer",
+                                    selection: $appState.preferences.sleepTimerMinutes
+                                ) {
+                                    Text("settings.soundscape.sleepTimer.off").tag(0)
+                                    ForEach(UserPreferences.sleepTimerOptions.filter { $0 > 0 }, id: \.self) { minutes in
+                                        Text("settings.wellness.dailyGoal.minutes \(minutes)").tag(minutes)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Module 2: Wellness & Streak
+                moduleSection(
+                    icon: "heart.circle.fill",
+                    accent: .zenAuroraTeal,
+                    title: "settings.header.wellness"
+                ) {
+                    VStack(spacing: 16) {
+                        glassPicker(
+                            icon: "wind",
+                            accent: .zenGlow,
+                            title: "settings.wellness.breathingPattern",
+                            selection: $appState.preferences.selectedBreathingPatternString
+                        ) {
+                            ForEach(BreathingPattern.allCases) { pattern in
+                                Text(pattern.displayNameKey).tag(pattern.rawValue)
+                            }
+                        }
+
+                        Divider().background(Color.white.opacity(0.08))
+
+                        glassPicker(
+                            icon: "target",
+                            accent: .zenAuroraTeal,
+                            title: "settings.wellness.dailyGoal",
+                            selection: $appState.preferences.dailyGoalMinutes
+                        ) {
+                            ForEach(UserPreferences.dailyGoalOptions, id: \.self) { minutes in
                                 Text("settings.wellness.dailyGoal.minutes \(minutes)").tag(minutes)
                             }
-                        } label: {
-                            HStack {
-                                Image(systemName: "moon.zzz.fill")
-                                    .foregroundColor(.zenGlow)
-                                Text("settings.soundscape.sleepTimer")
+                        }
+
+                        Divider().background(Color.white.opacity(0.08))
+
+                        // Highlighted Daily Streak Readout
+                        HStack {
+                            HStack(spacing: 10) {
+                                ZenIconOrb(
+                                    systemName: "flame.fill",
+                                    primaryColor: .zenGoldAccent,
+                                    secondaryColor: Color(red: 1.0, green: 0.48, blue: 0.30),
+                                    size: 32,
+                                    iconFont: .system(size: 14, weight: .semibold),
+                                    isCircular: true
+                                )
+                                Text("settings.wellness.streak")
                                     .font(.system(.subheadline, design: .rounded, weight: .medium))
+                                    .foregroundColor(.white)
+                            }
+
+                            Spacer()
+
+                            Text("settings.wellness.streak.days \(SharedDataManager.getCurrentStreakDays())")
+                                .font(.system(.footnote, design: .monospaced, weight: .bold))
+                                .foregroundColor(.zenGoldAccent)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(
+                                    Capsule()
+                                        .fill(Color.zenGoldAccent.opacity(0.14))
+                                )
+                                .overlay(
+                                    Capsule()
+                                        .strokeBorder(Color.zenGoldAccent.opacity(0.35), lineWidth: 1)
+                                )
+                        }
+
+                        Divider().background(Color.white.opacity(0.08))
+
+                        Toggle(isOn: $appState.preferences.isHealthKitTrackingEnabled) {
+                            HStack(spacing: 10) {
+                                ZenIconOrb(
+                                    systemName: "heart.text.square.fill",
+                                    primaryColor: .zenAuroraTeal,
+                                    secondaryColor: .zenGlow,
+                                    size: 32,
+                                    iconFont: .system(size: 14, weight: .semibold),
+                                    isCircular: true
+                                )
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("settings.wellness.healthkit")
+                                        .font(.system(.subheadline, design: .rounded, weight: .medium))
+                                        .foregroundColor(.white)
+                                    Text("settings.wellness.healthkit.desc")
+                                        .font(.system(.caption, design: .rounded, weight: .regular))
+                                        .foregroundColor(.zenTextSecondary)
+                                }
                             }
                         }
-                        .pickerStyle(.menu)
+                        .tint(.zenGlow)
                     }
                 }
-            } header: {
-                Text("settings.header.feedback")
-            }
-            .listRowBackground(Color.zenCardBackground)
 
-            Section {
-                Picker(selection: $appState.preferences.selectedBreathingPatternString) {
-                    ForEach(BreathingPattern.allCases) { pattern in
-                        Text(pattern.displayNameKey).tag(pattern.rawValue)
-                    }
-                } label: {
-                    HStack {
-                        Image(systemName: "wind")
-                            .foregroundColor(.zenGlow)
-                        Text("settings.wellness.breathingPattern")
-                            .font(.system(.subheadline, design: .rounded, weight: .medium))
-                    }
-                }
-                .pickerStyle(.menu)
-
-                Picker(selection: $appState.preferences.dailyGoalMinutes) {
-                    ForEach(UserPreferences.dailyGoalOptions, id: \.self) { minutes in
-                        Text("settings.wellness.dailyGoal.minutes \(minutes)").tag(minutes)
-                    }
-                } label: {
-                    HStack {
-                        Image(systemName: "target")
-                            .foregroundColor(.zenGlow)
-                        Text("settings.wellness.dailyGoal")
-                            .font(.system(.subheadline, design: .rounded, weight: .medium))
-                    }
-                }
-                .pickerStyle(.menu)
-
-                HStack {
-                    Image(systemName: "flame.fill")
-                        .foregroundColor(.zenGlow)
-                    Text("settings.wellness.streak")
-                        .font(.system(.subheadline, design: .rounded, weight: .medium))
-                        .foregroundColor(.white)
-                    Spacer()
-                    Text("settings.wellness.streak.days \(SharedDataManager.getCurrentStreakDays())")
-                        .font(.system(.footnote, design: .monospaced, weight: .semibold))
-                        .foregroundColor(.zenGlow)
-                }
-
-                Toggle(isOn: $appState.preferences.isHealthKitTrackingEnabled) {
-                    HStack {
-                        Image(systemName: "heart.text.square.fill")
-                            .foregroundColor(.zenGlow)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("settings.wellness.healthkit")
-                                .font(.system(.subheadline, design: .rounded, weight: .medium))
-                                .foregroundColor(.white)
-                            Text("settings.wellness.healthkit.desc")
-                                .font(.system(.caption, design: .rounded, weight: .regular))
-                                .foregroundColor(.white.opacity(0.6))
+                // Module 3: Visuals
+                moduleSection(
+                    icon: "eye.circle.fill",
+                    accent: .zenAuroraViolet,
+                    title: "settings.header.visuals"
+                ) {
+                    glassPicker(
+                        icon: "eye.fill",
+                        accent: .zenAuroraViolet,
+                        title: "settings.visual.style",
+                        selection: $appState.preferences.preferredVisualStyleString
+                    ) {
+                        Text("settings.visual.default").tag("")
+                        ForEach(VisualStyle.allCases, id: \.self) { style in
+                            Text(styleTitle(style)).tag(style.rawValue)
                         }
                     }
                 }
-                .tint(.zenGlow)
-                .padding(.vertical, 2)
-            } header: {
-                Text("settings.header.wellness")
-            }
-            .listRowBackground(Color.zenCardBackground)
 
-            Section {
-                Picker(selection: $appState.preferences.preferredVisualStyleString) {
-                    Text("settings.visual.default").tag("")
-                    ForEach(VisualStyle.allCases, id: \.self) { style in
-                        Text(styleTitle(style)).tag(style.rawValue)
+                // Module 4: Help
+                moduleSection(
+                    icon: "questionmark.circle.fill",
+                    accent: .zenGlow,
+                    title: "settings.header.help"
+                ) {
+                    Button {
+                        appState.preferences.hasSeenOnboarding = false
+                    } label: {
+                        HStack(spacing: 10) {
+                            ZenIconOrb(
+                                systemName: "questionmark.circle.fill",
+                                primaryColor: .zenGlow,
+                                secondaryColor: .zenAuroraViolet,
+                                size: 32,
+                                iconFont: .system(size: 14, weight: .semibold),
+                                isCircular: true
+                            )
+                            Text("settings.tutorial.show")
+                                .font(.system(.subheadline, design: .rounded, weight: .medium))
+                                .foregroundColor(.white)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.bold))
+                                .foregroundColor(.zenTextSecondary)
+                        }
                     }
-                } label: {
-                    HStack {
-                        Image(systemName: "eye.fill")
-                            .foregroundColor(.zenGlow)
-                        Text("settings.visual.style")
-                            .font(.system(.subheadline, design: .rounded, weight: .medium))
-                    }
+                    .buttonStyle(.plain)
                 }
-                .pickerStyle(.menu)
-            } header: {
-                Text("settings.header.visuals")
             }
-            .listRowBackground(Color.zenCardBackground)
-
-            Section {
-                Button {
-                    appState.preferences.hasSeenOnboarding = false
-                } label: {
-                    HStack {
-                        Image(systemName: "questionmark.circle.fill")
-                            .foregroundColor(.zenGlow)
-                        Text("settings.tutorial.show")
-                            .font(.system(.subheadline, design: .rounded, weight: .medium))
-                            .foregroundColor(.white)
-                    }
-                }
-            } header: {
-                Text("settings.header.help")
-            }
-            .listRowBackground(Color.zenCardBackground)
+            .padding(16)
+            .padding(.bottom, 20)
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.zenDarkBackground)
+        .background(Color.clear)
         .onChange(of: appState.preferences.isAudioEnabled) { _ in
             updateAudioEngineSoundscape()
         }
@@ -284,6 +293,149 @@ struct SettingsView: View {
                     }
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func moduleSection<Content: View>(
+        icon: String,
+        accent: Color,
+        title: LocalizedStringKey,
+        @ViewBuilder content: @escaping () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 7) {
+                Image(systemName: icon)
+                    .font(.caption.weight(.bold))
+                    .foregroundColor(accent)
+                Text(title)
+                    .font(.system(.caption, design: .rounded, weight: .bold))
+                    .foregroundColor(.zenTextSecondary)
+                    .textCase(.uppercase)
+                    .tracking(0.8)
+            }
+            .padding(.horizontal, 4)
+
+            ZenGlassCard(
+                accent: accent,
+                secondaryAccent: .zenAuroraViolet,
+                cornerRadius: 22,
+                padding: 16
+            ) {
+                content()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func glassToggle(
+        icon: String,
+        accent: Color,
+        title: LocalizedStringKey,
+        isOn: Binding<Bool>
+    ) -> some View {
+        Toggle(isOn: isOn) {
+            HStack(spacing: 10) {
+                ZenIconOrb(
+                    systemName: icon,
+                    primaryColor: accent,
+                    secondaryColor: .zenAuroraViolet,
+                    size: 32,
+                    iconFont: .system(size: 14, weight: .semibold),
+                    isCircular: true
+                )
+                Text(title)
+                    .font(.system(.subheadline, design: .rounded, weight: .medium))
+                    .foregroundColor(.white)
+            }
+        }
+        .tint(.zenGlow)
+    }
+
+    @ViewBuilder
+    private func sliderRow(
+        icon: String,
+        accent: Color,
+        title: LocalizedStringKey,
+        value: Binding<Double>,
+        range: ClosedRange<Double>,
+        step: Double
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Image(systemName: icon)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(accent)
+                    .frame(width: 22)
+
+                Text(title)
+                    .font(.system(.subheadline, design: .rounded, weight: .medium))
+                    .foregroundColor(.white)
+
+                Spacer()
+
+                Text(String(format: "%.0f%%", value.wrappedValue * 100))
+                    .font(.system(.caption, design: .monospaced, weight: .bold))
+                    .foregroundColor(accent)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 4)
+                    .background(
+                        Capsule()
+                            .fill(accent.opacity(0.14))
+                    )
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(accent.opacity(0.32), lineWidth: 1)
+                    )
+            }
+
+            Slider(value: value, in: range, step: step)
+                .tint(accent)
+        }
+    }
+
+    @ViewBuilder
+    private func glassPicker<SelectionValue: Hashable, Options: View>(
+        icon: String,
+        accent: Color,
+        title: LocalizedStringKey,
+        selection: Binding<SelectionValue>,
+        @ViewBuilder options: () -> Options
+    ) -> some View {
+        HStack(spacing: 10) {
+            ZenIconOrb(
+                systemName: icon,
+                primaryColor: accent,
+                secondaryColor: .zenAuroraViolet,
+                size: 32,
+                iconFont: .system(size: 14, weight: .semibold),
+                isCircular: true
+            )
+            Text(title)
+                .font(.system(.subheadline, design: .rounded, weight: .medium))
+                .foregroundColor(.white)
+                .lineLimit(2)
+
+            Spacer(minLength: 8)
+
+            Picker(selection: selection) {
+                options()
+            } label: {
+                Text(title)
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .tint(accent)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(
+                Capsule()
+                    .fill(accent.opacity(0.12))
+            )
+            .overlay(
+                Capsule()
+                    .strokeBorder(accent.opacity(0.30), lineWidth: 1)
+            )
         }
     }
 

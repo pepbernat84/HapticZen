@@ -7,21 +7,31 @@ struct StoreView: View {
 
     var body: some View {
         NavigationStack {
-            StoreViewContent()
-                .navigationTitle("store.title")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        Button("store.close") {
-                            dismiss()
-                        }
-                        .font(.system(.callout, design: .rounded, weight: .semibold))
-                        .foregroundColor(.zenGlow)
+            ZStack {
+                ZenAuroraBackdrop(
+                    primaryColor: .zenAuroraViolet,
+                    secondaryColor: .zenGlow,
+                    tertiaryColor: .zenAuroraTeal,
+                    intensity: 0.9,
+                    showMicroGrid: true
+                )
+
+                StoreViewContent()
+            }
+            .navigationTitle("store.title")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("store.close") {
+                        dismiss()
                     }
+                    .font(.system(.callout, design: .rounded, weight: .semibold))
+                    .foregroundColor(.zenGlow)
                 }
-                .toolbarBackground(Color.zenCardBackground, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
-                .toolbarColorScheme(.dark, for: .navigationBar)
+            }
+            .toolbarBackground(Color.zenDarkBackground.opacity(0.85), for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
         }
         .presentationDetents([.medium, .large])
     }
@@ -33,18 +43,27 @@ struct StoreViewContent: View {
     @State private var purchasingProductID: String? = nil
 
     var body: some View {
-        ScrollView {
+        ScrollView(showsIndicators: false) {
             VStack(spacing: 24) {
-                // Header Banner
-                VStack(spacing: 8) {
-                    Image(systemName: "sparkles.rectangle.stack.fill")
-                        .font(.largeTitle)
-                        .foregroundColor(.zenGlow)
-                        .padding(.bottom, 4)
+                // Hero Orbital Emblem Header
+                VStack(spacing: 10) {
+                    ZenOrbitalEmblem(
+                        iconName: "sparkles.rectangle.stack.fill",
+                        primaryColor: .zenGlow,
+                        secondaryColor: .zenAuroraViolet,
+                        size: 86
+                    )
+                    .padding(.bottom, 2)
 
                     Text("store.banner.title")
                         .font(.system(.title2, design: .rounded, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundStyle(
+                            LinearGradient(
+                                colors: [.white, .zenGlow.opacity(0.9)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
                         .multilineTextAlignment(.center)
 
                     Text("store.banner.subtitle")
@@ -53,9 +72,9 @@ struct StoreViewContent: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 24)
                 }
-                .padding(.top, 16)
+                .padding(.top, 10)
 
-                // Packs List
+                // Collector Packs List
                 VStack(spacing: 16) {
                     ForEach(TexturePack.allPacks.filter { !$0.isFree }) { pack in
                         packCard(for: pack)
@@ -63,7 +82,7 @@ struct StoreViewContent: View {
                 }
                 .padding(.horizontal, 16)
 
-                // Restore Purchases Button
+                // Restore Purchases Pill Button
                 Button {
                     Task {
                         await storeManager.restorePurchases()
@@ -73,20 +92,35 @@ struct StoreViewContent: View {
                     HStack(spacing: 8) {
                         if storeManager.isRestoring {
                             ProgressView()
-                                .tint(.zenTextSecondary)
+                                .tint(.zenGlow)
+                        } else {
+                            Image(systemName: "arrow.clockwise.circle")
+                                .font(.subheadline)
+                                .foregroundColor(.zenGlow)
                         }
                         Text("store.restore")
-                            .font(.system(.subheadline, design: .rounded, weight: .medium))
-                            .foregroundColor(.zenTextSecondary)
-                            .underline()
+                            .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                            .foregroundColor(.white.opacity(0.85))
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 11)
+                    .background(
+                        Capsule()
+                            .fill(.ultraThinMaterial)
+                            .overlay(Capsule().fill(Color.zenCardBackground.opacity(0.75)))
+                    )
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(LinearGradient.zenGlassBorder(accent: .zenGlow), lineWidth: 1)
+                    )
                 }
+                .buttonStyle(.plain)
                 .disabled(storeManager.isRestoring || purchasingProductID != nil)
-                .padding(.top, 12)
+                .padding(.top, 8)
                 .padding(.bottom, 32)
             }
         }
-        .background(Color.zenDarkBackground)
+        .background(Color.clear)
         .task {
             if storeManager.products.isEmpty {
                 await storeManager.loadProducts()
@@ -113,100 +147,111 @@ struct StoreViewContent: View {
         let isUnlocked = appState.unlockedPackIDs.contains(pack.id)
         let product = storeManager.products.first(where: { $0.id == pack.productID })
 
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(pack.displayNameKey)
-                        .font(.system(.headline, design: .rounded, weight: .bold))
-                        .foregroundColor(.white)
+        ZenGlassCard(
+            accent: pack.accentPrimary,
+            secondaryAccent: pack.accentSecondary,
+            cornerRadius: 22,
+            padding: 18,
+            isHighlighted: isUnlocked
+        ) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 12) {
+                    Circle()
+                        .fill(pack.accentPrimary)
+                        .frame(width: 9, height: 9)
+                        .shadow(color: pack.accentPrimary, radius: 6)
 
-                    Text(pack.descriptionKey)
-                        .font(.system(.footnote, design: .rounded, weight: .regular))
-                        .foregroundColor(.zenTextSecondary)
-                }
-                Spacer()
-            }
-
-            // Textures preview pills
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(pack.textures) { texture in
-                        HStack(spacing: 6) {
-                            Image(systemName: texture.iconName)
-                                .font(.caption)
-                            Text(texture.displayNameKey)
-                                .font(.system(.caption, design: .rounded, weight: .semibold))
-                        }
-                        .foregroundColor(.white)
-                        .padding(.vertical, 6)
-                        .padding(.horizontal, 10)
-                        .background(Color.white.opacity(0.1), in: Capsule())
-                    }
-                }
-            }
-
-            Divider()
-                .background(Color.white.opacity(0.1))
-
-            HStack {
-                if isUnlocked {
-                    HStack(spacing: 6) {
-                        Image(systemName: "checkmark.seal.fill")
-                            .foregroundColor(.zenGlow)
-                        Text("store.unlocked")
-                            .font(.system(.subheadline, design: .rounded, weight: .bold))
-                            .foregroundColor(.zenGlow)
-                    }
-                } else {
-                    if let product = product {
-                        Text(product.displayPrice)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(pack.displayNameKey)
                             .font(.system(.headline, design: .rounded, weight: .bold))
                             .foregroundColor(.white)
-                    } else if storeManager.isLoadingProducts {
-                        ProgressView()
-                            .tint(.zenGlow)
-                    } else {
-                        Text("—")
-                            .font(.system(.headline, design: .rounded, weight: .bold))
+
+                        Text(pack.descriptionKey)
+                            .font(.system(.footnote, design: .rounded, weight: .regular))
                             .foregroundColor(.zenTextSecondary)
                     }
 
                     Spacer()
+                }
 
-                    Button {
-                        Task {
-                            if let productID = pack.productID {
-                                purchasingProductID = productID
-                                await storeManager.purchase(productID: productID, appState: appState)
-                                purchasingProductID = nil
+                // Textures preview glass chips
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(pack.textures) { texture in
+                            HStack(spacing: 6) {
+                                Image(systemName: texture.iconName)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(texture.accentGradient)
+                                Text(texture.displayNameKey)
+                                    .font(.system(.caption, design: .rounded, weight: .semibold))
+                                    .foregroundColor(.white.opacity(0.95))
                             }
+                            .padding(.vertical, 7)
+                            .padding(.horizontal, 12)
+                            .background(
+                                Capsule()
+                                    .fill(texture.accentPrimary.opacity(0.12))
+                            )
+                            .overlay(
+                                Capsule()
+                                    .strokeBorder(texture.accentPrimary.opacity(0.32), lineWidth: 1)
+                            )
                         }
-                    } label: {
-                        HStack(spacing: 6) {
-                            if purchasingProductID == pack.productID {
-                                ProgressView()
-                                    .tint(.black)
-                            }
-                            Text("store.buy")
-                                .font(.system(.subheadline, design: .rounded, weight: .bold))
-                        }
-                        .foregroundColor(.black)
-                        .padding(.vertical, 10)
-                        .padding(.horizontal, 24)
-                        .background(Color.zenGlow, in: Capsule())
                     }
-                    .disabled(purchasingProductID != nil || storeManager.isRestoring)
+                }
+
+                Divider()
+                    .background(Color.white.opacity(0.10))
+
+                HStack {
+                    if isUnlocked {
+                        HStack(spacing: 6) {
+                            Image(systemName: "checkmark.seal.fill")
+                                .foregroundStyle(pack.accentGradient)
+                            Text("store.unlocked")
+                                .font(.system(.subheadline, design: .rounded, weight: .bold))
+                                .foregroundStyle(pack.accentGradient)
+                        }
+                    } else {
+                        if let product = product {
+                            Text(product.displayPrice)
+                                .font(.system(.title3, design: .rounded, weight: .bold))
+                                .foregroundColor(.white)
+                        } else if storeManager.isLoadingProducts {
+                            ProgressView()
+                                .tint(pack.accentPrimary)
+                        } else {
+                            Text("—")
+                                .font(.system(.headline, design: .rounded, weight: .bold))
+                                .foregroundColor(.zenTextSecondary)
+                        }
+
+                        Spacer()
+
+                        Button {
+                            Task {
+                                if let productID = pack.productID {
+                                    purchasingProductID = productID
+                                    await storeManager.purchase(productID: productID, appState: appState)
+                                    purchasingProductID = nil
+                                }
+                            }
+                        } label: {
+                            ZenGradientPillLabel(
+                                titleKey: "store.buy",
+                                primaryColor: pack.accentPrimary,
+                                secondaryColor: pack.accentSecondary,
+                                fullWidth: false,
+                                verticalPadding: 10,
+                                horizontalPadding: 24,
+                                showSpinner: purchasingProductID == pack.productID
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(purchasingProductID != nil || storeManager.isRestoring)
+                    }
                 }
             }
         }
-        .padding(18)
-        .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color.zenCardBackground)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(isUnlocked ? Color.zenGlow.opacity(0.5) : Color.white.opacity(0.1), lineWidth: 1)
-        )
     }
 }

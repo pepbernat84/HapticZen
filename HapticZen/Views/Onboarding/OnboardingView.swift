@@ -3,27 +3,41 @@ import SwiftUI
 struct OnboardingView: View {
     @EnvironmentObject private var appState: AppState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .largeTitle) private var heroIconSize: CGFloat = 64
+    @ScaledMetric(relativeTo: .largeTitle) private var heroOrbSize: CGFloat = 104
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.92)
-                .ignoresSafeArea()
+            ZenAuroraBackdrop(
+                primaryColor: .zenGlow,
+                secondaryColor: .zenAuroraViolet,
+                tertiaryColor: .zenAuroraTeal,
+                intensity: 1.0,
+                showMicroGrid: true
+            )
 
             VStack(spacing: 16) {
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 32) {
-                        Image(systemName: "hand.draw.fill")
-                            .font(.system(size: min(heroIconSize, 88)))
-                            .foregroundColor(.zenGlow)
-                            .shadow(color: .zenGlow.opacity(0.5), radius: 20, x: 0, y: 0)
-                            .padding(.top, 36)
+                    VStack(spacing: 28) {
+                        ZenOrbitalEmblem(
+                            iconName: "hand.draw.fill",
+                            primaryColor: .zenGlow,
+                            secondaryColor: .zenAuroraViolet,
+                            size: min(heroOrbSize, 128)
+                        )
+                        .padding(.top, 32)
 
-                        VStack(spacing: 12) {
+                        VStack(spacing: 10) {
                             Text("onboarding.title")
-                                .font(.system(.title, design: .rounded, weight: .bold))
-                                .foregroundColor(.white)
+                                .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                                .foregroundStyle(
+                                    LinearGradient(
+                                        colors: [.white, .white.opacity(0.86), .zenGlow.opacity(0.9)],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
                                 .multilineTextAlignment(.center)
+                                .padding(.horizontal, 20)
 
                             Text("onboarding.subtitle")
                                 .font(.system(.callout, design: .rounded, weight: .regular))
@@ -32,36 +46,46 @@ struct OnboardingView: View {
                                 .padding(.horizontal, 32)
                         }
 
-                        // Instructions Card
-                        VStack(alignment: .leading, spacing: 20) {
-                            instructionRow(
-                                icon: "hand.point.up.left.fill",
-                                title: "onboarding.drag.title",
-                                desc: "onboarding.drag.desc"
-                            )
+                        // Frosted glass feature card
+                        ZenGlassCard(
+                            accent: .zenGlow,
+                            secondaryAccent: .zenAuroraViolet,
+                            cornerRadius: 24,
+                            padding: 20
+                        ) {
+                            VStack(alignment: .leading, spacing: 18) {
+                                instructionRow(
+                                    icon: "hand.point.up.left.fill",
+                                    primaryColor: .zenGlow,
+                                    secondaryColor: .zenAuroraTeal,
+                                    title: "onboarding.drag.title",
+                                    desc: "onboarding.drag.desc"
+                                )
 
-                            instructionRow(
-                                icon: "hand.tap.fill",
-                                title: "onboarding.menu.title",
-                                desc: "onboarding.menu.desc"
-                            )
+                                Divider()
+                                    .background(Color.white.opacity(0.10))
 
-                            instructionRow(
-                                icon: "arrow.right.to.line",
-                                title: "onboarding.swipe.title",
-                                desc: "onboarding.swipe.desc"
-                            )
+                                instructionRow(
+                                    icon: "hand.tap.fill",
+                                    primaryColor: .zenAuroraViolet,
+                                    secondaryColor: .zenGlow,
+                                    title: "onboarding.menu.title",
+                                    desc: "onboarding.menu.desc"
+                                )
+
+                                Divider()
+                                    .background(Color.white.opacity(0.10))
+
+                                instructionRow(
+                                    icon: "arrow.right.to.line",
+                                    primaryColor: .zenAuroraTeal,
+                                    secondaryColor: .zenGlow,
+                                    title: "onboarding.swipe.title",
+                                    desc: "onboarding.swipe.desc"
+                                )
+                            }
                         }
-                        .padding(24)
-                        .background(
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                .fill(Color.zenCardBackground)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                .stroke(Color.white.opacity(0.12), lineWidth: 1)
-                        )
-                        .padding(.horizontal, 24)
+                        .padding(.horizontal, 22)
                     }
                     .padding(.bottom, 16)
                 }
@@ -71,26 +95,38 @@ struct OnboardingView: View {
                         appState.preferences.hasSeenOnboarding = true
                     }
                 } label: {
-                    Text("onboarding.button.start")
-                        .font(.system(.headline, design: .rounded, weight: .bold))
-                        .foregroundColor(.black)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(Color.zenGlow, in: Capsule())
+                    ZenGradientPillLabel(
+                        titleKey: "onboarding.button.start",
+                        primaryColor: .zenGlow,
+                        secondaryColor: .zenAuroraViolet,
+                        fullWidth: true,
+                        verticalPadding: 16
+                    )
                 }
-                .padding(.horizontal, 32)
-                .padding(.bottom, 24)
+                .buttonStyle(.plain)
+                .padding(.horizontal, 28)
+                .padding(.bottom, 26)
             }
         }
     }
 
     @ViewBuilder
-    private func instructionRow(icon: String, title: LocalizedStringKey, desc: LocalizedStringKey) -> some View {
+    private func instructionRow(
+        icon: String,
+        primaryColor: Color,
+        secondaryColor: Color,
+        title: LocalizedStringKey,
+        desc: LocalizedStringKey
+    ) -> some View {
         HStack(alignment: .top, spacing: 16) {
-            Image(systemName: icon)
-                .font(.title2)
-                .foregroundColor(.zenGlow)
-                .frame(width: 32)
+            ZenIconOrb(
+                systemName: icon,
+                primaryColor: primaryColor,
+                secondaryColor: secondaryColor,
+                size: 42,
+                iconFont: .system(size: 18, weight: .semibold),
+                isCircular: true
+            )
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
@@ -100,6 +136,7 @@ struct OnboardingView: View {
                 Text(desc)
                     .font(.system(.footnote, design: .rounded, weight: .regular))
                     .foregroundColor(.zenTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

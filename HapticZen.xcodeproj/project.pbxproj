@@ -50,6 +50,7 @@
 		9933F14818EB9C657B429F06 /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA3ACA894F4B89AFE758473B /* CanvasView.swift */; };
 		5A6B1C335F81D19BA373AB37 /* CanvasViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFBB46BC4AB9DCB3EFEFE589 /* CanvasViewModel.swift */; };
 		9EC45E592D164D40B789967F /* FingerTrailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BA395F0F6B42BBD5EE5686C /* FingerTrailView.swift */; };
+		B4FA3ACEB5F4F8281717ACC6 /* ZenFuturisticComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC651A8093E32783B89FB116 /* ZenFuturisticComponents.swift */; };
 		57C40B6FBB1214C775754735 /* MenuOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8702E857910FF45F4E586673 /* MenuOverlayView.swift */; };
 		B671E551E014DEAB7FBD5DA8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1DFAB1995F1FCEDEB8E91D /* SettingsView.swift */; };
 		2FF44A574D715E8FD8E4C9C2 /* StoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CFFD822FD4C357699003D94 /* StoreView.swift */; };
@@ -146,6 +147,7 @@
 		EA3ACA894F4B89AFE758473B /* CanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CanvasView.swift"; sourceTree = "<group>"; };
 		BFBB46BC4AB9DCB3EFEFE589 /* CanvasViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CanvasViewModel.swift"; sourceTree = "<group>"; };
 		4BA395F0F6B42BBD5EE5686C /* FingerTrailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FingerTrailView.swift"; sourceTree = "<group>"; };
+		FC651A8093E32783B89FB116 /* ZenFuturisticComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ZenFuturisticComponents.swift"; sourceTree = "<group>"; };
 		8702E857910FF45F4E586673 /* MenuOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MenuOverlayView.swift"; sourceTree = "<group>"; };
 		CA1DFAB1995F1FCEDEB8E91D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>"; };
 		8CFFD822FD4C357699003D94 /* StoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreView.swift"; sourceTree = "<group>"; };
@@ -413,6 +415,7 @@
 			children = (
 				1D743B2E9F5A8129E80E3830,
 				0BCF4C8CFDB7AE9DA582EEAA,
+				C0DEC429E75AF5BFA1DE39CC,
 				791E81AAEDDFBC829EA11B2E,
 				3E5404656F69FF385C7E58E1,
 			);
@@ -438,6 +441,15 @@
 			);
 			name = "Canvas";
 			path = "Canvas";
+			sourceTree = "<group>";
+		};
+		C0DEC429E75AF5BFA1DE39CC /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				FC651A8093E32783B89FB116,
+			);
+			name = "Components";
+			path = "Components";
 			sourceTree = "<group>";
 		};
 		791E81AAEDDFBC829EA11B2E /* Menu */ = {
@@ -639,6 +651,7 @@
 				9933F14818EB9C657B429F06 /* CanvasView.swift in Sources */,
 				5A6B1C335F81D19BA373AB37 /* CanvasViewModel.swift in Sources */,
 				9EC45E592D164D40B789967F /* FingerTrailView.swift in Sources */,
+				B4FA3ACEB5F4F8281717ACC6 /* ZenFuturisticComponents.swift in Sources */,
 				57C40B6FBB1214C775754735 /* MenuOverlayView.swift in Sources */,
 				B671E551E014DEAB7FBD5DA8 /* SettingsView.swift in Sources */,
 				2FF44A574D715E8FD8E4C9C2 /* StoreView.swift in Sources */,

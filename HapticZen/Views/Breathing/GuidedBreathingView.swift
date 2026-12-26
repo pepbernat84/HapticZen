@@ -294,7 +294,7 @@ struct GuidedBreathingView: View {
                         .onChanged { _ in
                             if !isTouchingCanvas && !isSessionFinished {
                                 isTouchingCanvas = true
-                                hapticPlayer.startBreathingSession()
+                                hapticPlayer.startBreathingSession(preferences: appState.preferences)
                             }
                         }
                         .onEnded { _ in

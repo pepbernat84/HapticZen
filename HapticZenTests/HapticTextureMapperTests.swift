@@ -84,4 +84,47 @@ final class HapticTextureMapperTests: XCTestCase {
         let invalidPack = TexturePack.pack(for: "non_existent")
         XCTAssertNil(invalidPack)
     }
+
+    func testRaisingIntensityIsNeverWeaker() {
+        for texture in HapticTexture.allTextures {
+            for velocity in [CGFloat(0), 200, 400, 800] {
+                let normal = HapticTextureMapper.map(velocity: velocity, texture: texture, multiplier: 1.0)
+                let strong = HapticTextureMapper.map(velocity: velocity, texture: texture, multiplier: 1.5)
+                XCTAssertGreaterThanOrEqual(strong.intensity, normal.intensity, "\(texture.id) at \(velocity)")
+            }
+        }
+    }
+
+    func testBreathingSpansFullRange() {
+        func intensity(_ progress: Double, _ inhaling: Bool) -> Float {
+            HapticTextureMapper.breathing(progress: progress, isInhaling: inhaling, multiplier: 1.0, sharpnessMultiplier: 1.0).intensity
+        }
+        XCTAssertEqual(intensity(0, true), 0.15, accuracy: 0.001)
+        XCTAssertEqual(intensity(1, true), 0.85, accuracy: 0.001)
+        XCTAssertEqual(intensity(0, false), 0.85, accuracy: 0.001)
+        XCTAssertEqual(intensity(1, false), 0.15, accuracy: 0.001)
+    }
+
+    func testSharpnessControlIsRelativeToEvent() {
+        let params = HapticTextureMapper.dynamicParameters(intensity: 0.6, sharpness: 0.65, eventSharpness: 0.9)
+        XCTAssertEqual(params[0].value, 0.6, accuracy: 0.001)
+        XCTAssertEqual(params[1].value, -0.25, accuracy: 0.001)
+    }
+
+    /// The dynamic parameters assume these values in every bundled pattern.
+    func testPatternsMatchDynamicParameterReference() throws {
+        for texture in HapticTexture.allTextures {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: texture.ahapFilename, withExtension: "ahap"))
+            let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+            let pattern = try XCTUnwrap(json["Pattern"] as? [[String: Any]])
+            XCTAssertFalse(pattern.contains { $0["ParameterCurve"] != nil }, "\(texture.id): a curve would override the live intensity")
+            let event = try XCTUnwrap(pattern.first?["Event"] as? [String: Any])
+            let parameters = try XCTUnwrap(event["EventParameters"] as? [[String: Any]])
+            func value(_ id: String) -> Double? {
+                parameters.first { $0["ParameterID"] as? String == id }?["ParameterValue"] as? Double
+            }
+            XCTAssertEqual(try XCTUnwrap(value("HapticIntensity")), 1.0, accuracy: 0.001, texture.id)
+            XCTAssertEqual(try XCTUnwrap(value("HapticSharpness")), Double(texture.baseSharpness), accuracy: 0.001, texture.id)
+        }
+    }
 }

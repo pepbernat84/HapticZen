@@ -36,8 +36,6 @@ An iOS sensory mindfulness app built with **SwiftUI**, **Core Haptics**, and **A
 ├── docs/
 │   ├── APP_STORE_METADATA.md   # App Store Connect copy & review notes (ca / es / en)
 │   └── privacy.html            # Responsive multilingual Privacy Policy & Support page
-├── scripts/
-│   └── generate_screenshots.swift # Renders App Store 6.7" & 6.5" PNG screenshots
 ├── generate_audio_assets.py    # Procedural .caf audio asset generator
 └── generate_project.py         # Deterministic Xcode .pbxproj & .xcscheme generator
 ```
@@ -62,10 +60,9 @@ xcodebuild test -scheme HapticZen -destination 'platform=iOS Simulator,name=iPho
 ```
 > Note: Core Haptics tactile feedback requires a physical iPhone with a Taptic Engine.
 
-### Regenerate Audio & App Store Screenshots
+### Regenerate Audio
 ```bash
 python3 generate_audio_assets.py
-swift -module-cache-path /tmp/SwiftModuleCache scripts/generate_screenshots.swift
 ```
 
 ---

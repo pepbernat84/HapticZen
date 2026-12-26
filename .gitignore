@@ -38,5 +38,5 @@ __pycache__/
 *$py.class
 .venv/
 
-# Generated App Store promotional screenshots (regenerate via scripts/generate_screenshots.swift)
+# App Store screenshots (captured from the real app, kept locally)
 docs/screenshots/

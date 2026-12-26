@@ -41,6 +41,15 @@ enum BreathingPattern: String, CaseIterable, Identifiable, Codable {
         }
     }
 
+    var shortNameKey: LocalizedStringKey {
+        switch self {
+        case .paced: return "breathing.pattern.paced.short"
+        case .box: return "breathing.pattern.box.short"
+        case .relax478: return "breathing.pattern.relax478.short"
+        case .resonant: return "breathing.pattern.resonant.short"
+        }
+    }
+
     var descriptionKey: LocalizedStringKey {
         switch self {
         case .paced: return "breathing.pattern.paced.desc"

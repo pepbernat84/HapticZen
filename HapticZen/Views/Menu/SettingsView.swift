@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var appState: AppState
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var isHealthDeniedAlertPresented = false
 
     var body: some View {
@@ -83,7 +84,8 @@ struct SettingsView: View {
                                 icon: "cloud.rain.fill",
                                 accent: .zenAuroraTeal,
                                 title: "settings.audio.soundscape",
-                                selection: $appState.preferences.selectedSoundscapeID
+                                selection: $appState.preferences.selectedSoundscapeID,
+                                selectionTitle: appState.preferences.selectedSoundscape.titleKey
                             ) {
                                 ForEach(Soundscape.allCases) { soundscape in
                                     Text(soundscape.titleKey).tag(soundscape.id)
@@ -108,7 +110,10 @@ struct SettingsView: View {
                                     icon: "moon.zzz.fill",
                                     accent: .zenAuroraViolet,
                                     title: "settings.soundscape.sleepTimer",
-                                    selection: $appState.preferences.sleepTimerMinutes
+                                    selection: $appState.preferences.sleepTimerMinutes,
+                                    selectionTitle: appState.preferences.sleepTimerMinutes == 0
+                                        ? "settings.soundscape.sleepTimer.off"
+                                        : "settings.wellness.dailyGoal.minutes \(appState.preferences.sleepTimerMinutes)"
                                 ) {
                                     Text("settings.soundscape.sleepTimer.off").tag(0)
                                     ForEach(UserPreferences.sleepTimerOptions.filter { $0 > 0 }, id: \.self) { minutes in
@@ -131,7 +136,8 @@ struct SettingsView: View {
                             icon: "wind",
                             accent: .zenGlow,
                             title: "settings.wellness.breathingPattern",
-                            selection: $appState.preferences.selectedBreathingPatternString
+                            selection: $appState.preferences.selectedBreathingPatternString,
+                            selectionTitle: appState.preferences.selectedBreathingPattern.shortNameKey
                         ) {
                             ForEach(BreathingPattern.allCases) { pattern in
                                 Text(pattern.displayNameKey).tag(pattern.rawValue)
@@ -144,7 +150,8 @@ struct SettingsView: View {
                             icon: "target",
                             accent: .zenAuroraTeal,
                             title: "settings.wellness.dailyGoal",
-                            selection: $appState.preferences.dailyGoalMinutes
+                            selection: $appState.preferences.dailyGoalMinutes,
+                            selectionTitle: "settings.wellness.dailyGoal.minutes \(appState.preferences.dailyGoalMinutes)"
                         ) {
                             ForEach(UserPreferences.dailyGoalOptions, id: \.self) { minutes in
                                 Text("settings.wellness.dailyGoal.minutes \(minutes)").tag(minutes)
@@ -222,7 +229,8 @@ struct SettingsView: View {
                         icon: "eye.fill",
                         accent: .zenAuroraViolet,
                         title: "settings.visual.style",
-                        selection: $appState.preferences.preferredVisualStyleString
+                        selection: $appState.preferences.preferredVisualStyleString,
+                        selectionTitle: VisualStyle(rawValue: appState.preferences.preferredVisualStyleString).map(styleTitle) ?? "settings.visual.default"
                     ) {
                         Text("settings.visual.default").tag("")
                         ForEach(VisualStyle.allCases, id: \.self) { style in
@@ -407,42 +415,64 @@ struct SettingsView: View {
         accent: Color,
         title: LocalizedStringKey,
         selection: Binding<SelectionValue>,
+        selectionTitle: LocalizedStringKey,
         @ViewBuilder options: () -> Options
     ) -> some View {
-        HStack(spacing: 10) {
-            ZenIconOrb(
-                systemName: icon,
-                primaryColor: accent,
-                secondaryColor: .zenAuroraViolet,
-                size: 32,
-                iconFont: .system(size: 14, weight: .semibold),
-                isCircular: true
-            )
-            Text(title)
-                .font(.system(.subheadline, design: .rounded, weight: .medium))
-                .foregroundColor(.white)
-                .lineLimit(2)
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(spacing: 10))
 
-            Spacer(minLength: 8)
-
-            Picker(selection: selection) {
-                options()
-            } label: {
+        layout {
+            HStack(spacing: 10) {
+                ZenIconOrb(
+                    systemName: icon,
+                    primaryColor: accent,
+                    secondaryColor: .zenAuroraViolet,
+                    size: 32,
+                    iconFont: .system(size: 14, weight: .semibold),
+                    isCircular: true
+                )
                 Text(title)
+                    .font(.system(.subheadline, design: .rounded, weight: .medium))
+                    .foregroundColor(.white)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .labelsHidden()
-            .pickerStyle(.menu)
-            .tint(accent)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(
-                Capsule()
-                    .fill(accent.opacity(0.12))
-            )
-            .overlay(
-                Capsule()
-                    .strokeBorder(accent.opacity(0.30), lineWidth: 1)
-            )
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityHidden(true)
+
+            // A menu-style Picker wraps its own label, even mid-word, so the label is drawn here on one line
+            Menu {
+                Picker(selection: selection) {
+                    options()
+                } label: {
+                    Text(title)
+                }
+                .pickerStyle(.inline)
+            } label: {
+                HStack(spacing: 6) {
+                    Text(selectionTitle)
+                        .font(.system(.footnote, design: .rounded, weight: .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.system(.caption2, weight: .bold))
+                }
+                .foregroundColor(accent)
+                .padding(.horizontal, 13)
+                .padding(.vertical, 9)
+                .background(
+                    Capsule()
+                        .fill(accent.opacity(0.12))
+                )
+                .overlay(
+                    Capsule()
+                        .strokeBorder(accent.opacity(0.30), lineWidth: 1)
+                )
+                .contentShape(Capsule())
+            }
+            .layoutPriority(1)
+            .accessibilityLabel(Text(title))
+            .accessibilityValue(Text(selectionTitle))
         }
     }
 

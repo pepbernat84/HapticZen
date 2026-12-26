@@ -15,7 +15,7 @@
           "locale" : "en_US"
         },
         {
-          "description" : "Sensacions mecàniques de precisió i clics tàctils satisfaccions.",
+          "description" : "Sensacions mecàniques de precisió i clics tàctils satisfactoris.",
           "displayName" : "Paquet Mecànic",
           "locale" : "ca_ES"
         },
@@ -40,7 +40,7 @@
           "locale" : "en_US"
         },
         {
-          "description" : "Experiències orgàniques i naturals inmersives amb sons ASMR.",
+          "description" : "Experiències orgàniques i naturals immersives amb sons ASMR.",
           "displayName" : "Paquet Natural",
           "locale" : "ca_ES"
         },

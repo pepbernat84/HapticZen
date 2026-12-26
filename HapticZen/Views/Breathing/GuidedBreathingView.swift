@@ -16,7 +16,8 @@ struct GuidedBreathingView: View {
     @State private var displayedMindfulSeconds: Int = 0
     @State private var isSessionFinished: Bool = false
 
-    private let hapticPlayer = BreathingHapticPlayer()
+    // @State keeps one player across re-renders: the gesture and the phase loop must drive the same instance
+    @State private var hapticPlayer = BreathingHapticPlayer()
 
     private var activePattern: BreathingPattern {
         appState.preferences.selectedBreathingPattern

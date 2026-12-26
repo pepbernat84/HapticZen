@@ -74,4 +74,19 @@ final class BreathingPatternTests: XCTestCase {
             XCTAssertGreaterThan(pattern.totalCycleDuration, 0)
         }
     }
+
+    func testSessionClockIgnoresInactiveTime() {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        var clock = MindfulSessionClock()
+        clock.resume(at: start)
+        XCTAssertEqual(clock.pause(at: start.addingTimeInterval(60)), 60)
+        XCTAssertEqual(clock.pause(at: start.addingTimeInterval(90)), 0)
+
+        // Eight hours locked overnight
+        let morning = start.addingTimeInterval(8 * 3600)
+        XCTAssertEqual(clock.elapsed(at: morning), 60)
+        clock.resume(at: morning)
+        XCTAssertEqual(clock.elapsed(at: morning.addingTimeInterval(30)), 90)
+        XCTAssertEqual(clock.pause(at: morning.addingTimeInterval(30)), 30)
+    }
 }

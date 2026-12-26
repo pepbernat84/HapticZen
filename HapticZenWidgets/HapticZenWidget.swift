@@ -5,34 +5,36 @@ struct HapticZenWidgetEntryView: View {
     @Environment(\.widgetFamily) var family
     var entry: MindfulWidgetEntry
 
-    // Harmonized Zen palette matching Color+Theme.swift
-    private let zenGlow = Color(red: 0.35, green: 0.65, blue: 0.95)
-    private let zenAccent = Color(red: 0.25, green: 0.50, blue: 0.85)
-    private let zenDark = Color(red: 0.04, green: 0.05, blue: 0.08)
-    private let zenCard = Color(red: 0.10, green: 0.12, blue: 0.18)
+    // Bioluminescent Obsidian Glass palette harmonized with Color+Theme.swift
+    private let zenGlow = Color(red: 0.22, green: 0.88, blue: 1.00)
+    private let zenViolet = Color(red: 0.56, green: 0.36, blue: 1.00)
+    private let zenTeal = Color(red: 0.16, green: 0.94, blue: 0.76)
+    private let zenGold = Color(red: 1.00, green: 0.80, blue: 0.42)
+    private let zenDark = Color(red: 0.025, green: 0.032, blue: 0.065)
+    private let zenCard = Color(red: 0.075, green: 0.095, blue: 0.165)
 
     var body: some View {
         switch family {
         case .systemSmall:
             smallWidgetView
                 .widgetURL(URL(string: "hapticzen://breathing"))
-                .zenWidgetBackground(zenDark)
+                .zenWidgetBackground(zenDark, glow: zenGlow, violet: zenViolet)
         case .systemMedium:
             mediumWidgetView
-                .zenWidgetBackground(zenDark)
+                .zenWidgetBackground(zenDark, glow: zenGlow, violet: zenViolet)
         case .accessoryCircular:
             accessoryCircularView
-                .zenWidgetBackground(Color.clear)
+                .zenWidgetBackground(Color.clear, glow: .clear, violet: .clear)
         case .accessoryRectangular:
             accessoryRectangularView
-                .zenWidgetBackground(Color.clear)
+                .zenWidgetBackground(Color.clear, glow: .clear, violet: .clear)
         case .accessoryInline:
             accessoryInlineView
-                .zenWidgetBackground(Color.clear)
+                .zenWidgetBackground(Color.clear, glow: .clear, violet: .clear)
         default:
             smallWidgetView
                 .widgetURL(URL(string: "hapticzen://breathing"))
-                .zenWidgetBackground(zenDark)
+                .zenWidgetBackground(zenDark, glow: zenGlow, violet: zenViolet)
         }
     }
 
@@ -41,12 +43,23 @@ struct HapticZenWidgetEntryView: View {
         VStack(spacing: 8) {
             ZStack {
                 Circle()
-                    .stroke(zenGlow.opacity(0.20), lineWidth: 6)
+                    .fill(
+                        RadialGradient(
+                            colors: [zenGlow.opacity(0.18), Color.clear],
+                            center: .center,
+                            startRadius: 4,
+                            endRadius: 46
+                        )
+                    )
+                    .frame(width: 84, height: 84)
+
+                Circle()
+                    .stroke(zenGlow.opacity(0.18), lineWidth: 6)
 
                 Circle()
                     .trim(from: 0, to: CGFloat(entry.progress))
                     .stroke(
-                        LinearGradient(colors: [zenGlow, zenAccent], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        LinearGradient(colors: [zenGlow, zenViolet], startPoint: .topLeading, endPoint: .bottomTrailing),
                         style: StrokeStyle(lineWidth: 6, lineCap: .round)
                     )
                     .rotationEffect(.degrees(-90))
@@ -54,7 +67,9 @@ struct HapticZenWidgetEntryView: View {
                 VStack(spacing: 2) {
                     Image(systemName: "wind")
                         .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(zenGlow)
+                        .foregroundStyle(
+                            LinearGradient(colors: [zenGlow, zenTeal], startPoint: .topLeading, endPoint: .bottomTrailing)
+                        )
 
                     Text("\(Int(entry.mindfulMinutes))m")
                         .font(.system(size: 17, weight: .bold, design: .rounded))
@@ -80,15 +95,26 @@ struct HapticZenWidgetEntryView: View {
     // MARK: - System Medium
     private var mediumWidgetView: some View {
         HStack(spacing: 16) {
-            // Left Column: Progress Ring
+            // Left Column: Luminous Progress Ring
             ZStack {
                 Circle()
-                    .stroke(zenGlow.opacity(0.20), lineWidth: 7)
+                    .fill(
+                        RadialGradient(
+                            colors: [zenGlow.opacity(0.20), zenViolet.opacity(0.08), Color.clear],
+                            center: .center,
+                            startRadius: 6,
+                            endRadius: 56
+                        )
+                    )
+                    .frame(width: 104, height: 104)
+
+                Circle()
+                    .stroke(zenGlow.opacity(0.18), lineWidth: 7)
 
                 Circle()
                     .trim(from: 0, to: CGFloat(entry.progress))
                     .stroke(
-                        LinearGradient(colors: [zenGlow, zenAccent], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        LinearGradient(colors: [zenGlow, zenViolet], startPoint: .topLeading, endPoint: .bottomTrailing),
                         style: StrokeStyle(lineWidth: 7, lineCap: .round)
                     )
                     .rotationEffect(.degrees(-90))
@@ -111,6 +137,7 @@ struct HapticZenWidgetEntryView: View {
                     Circle()
                         .fill(zenGlow)
                         .frame(width: 6, height: 6)
+                        .shadow(color: zenGlow, radius: 4)
 
                     Text("Haptic Zen")
                         .font(.system(size: 13, weight: .bold, design: .rounded))
@@ -125,7 +152,10 @@ struct HapticZenWidgetEntryView: View {
                             Text("\(entry.streakDays)d")
                                 .font(.system(size: 11, weight: .bold, design: .rounded))
                         }
-                        .foregroundColor(zenGlow)
+                        .foregroundColor(zenGold)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(zenGold.opacity(0.14), in: Capsule())
                     }
 
                     Text("\(Int(entry.progress * 100))%")
@@ -137,16 +167,20 @@ struct HapticZenWidgetEntryView: View {
                 HStack(spacing: 5) {
                     Image(systemName: "lungs.fill")
                         .font(.system(size: 10))
-                        .foregroundColor(zenGlow)
+                        .foregroundColor(zenTeal)
 
                     Text(entry.breathingPatternShortKey)
                         .font(.system(size: 11, weight: .medium, design: .rounded))
-                        .foregroundColor(.white.opacity(0.85))
+                        .foregroundColor(.white.opacity(0.88))
                 }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(zenCard)
-                .cornerRadius(8)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(zenCard.opacity(0.85))
+                .cornerRadius(9)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                )
 
                 Spacer(minLength: 0)
 
@@ -159,24 +193,28 @@ struct HapticZenWidgetEntryView: View {
                             Text("widget.breatheAction")
                                 .font(.system(size: 11, weight: .bold, design: .rounded))
                         }
-                        .foregroundColor(.black)
-                        .padding(.horizontal, 10)
+                        .foregroundColor(Color(red: 0.02, green: 0.04, blue: 0.09))
+                        .padding(.horizontal, 11)
                         .padding(.vertical, 6)
-                        .background(zenGlow, in: Capsule())
+                        .background(
+                            LinearGradient(colors: [zenGlow, zenViolet], startPoint: .topLeading, endPoint: .bottomTrailing),
+                            in: Capsule()
+                        )
                     }
 
                     Link(destination: URL(string: "hapticzen://canvas")!) {
                         HStack(spacing: 4) {
                             Image(systemName: "sparkles")
                                 .font(.system(size: 11))
+                                .foregroundColor(zenGlow)
                             Text("widget.canvasAction")
                                 .font(.system(size: 11, weight: .medium, design: .rounded))
                         }
                         .foregroundColor(.white)
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, 11)
                         .padding(.vertical, 6)
-                        .background(zenCard, in: Capsule())
-                        .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1))
+                        .background(zenCard.opacity(0.85), in: Capsule())
+                        .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
                     }
                 }
             }
@@ -221,13 +259,25 @@ struct HapticZenWidgetEntryView: View {
 
 private extension View {
     @ViewBuilder
-    func zenWidgetBackground(_ color: Color) -> some View {
+    func zenWidgetBackground(_ color: Color, glow: Color, violet: Color) -> some View {
+        let backdrop = ZStack {
+            color
+            if color != .clear {
+                RadialGradient(
+                    colors: [glow.opacity(0.14), violet.opacity(0.08), Color.clear],
+                    center: .topLeading,
+                    startRadius: 6,
+                    endRadius: 190
+                )
+            }
+        }
+
         if #available(iOSApplicationExtension 17.0, *) {
             self.containerBackground(for: .widget) {
-                color
+                backdrop
             }
         } else {
-            self.background(color)
+            self.background(backdrop)
         }
     }
 }

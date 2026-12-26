@@ -2,6 +2,33 @@ import Foundation
 import HealthKit
 import SwiftUI
 
+/// Measures a mindful session counting only the time the app is in the foreground.
+struct MindfulSessionClock {
+    private var accumulated: TimeInterval = 0
+    private var segmentStart: Date?
+
+    var isRunning: Bool { segmentStart != nil }
+
+    /// Foreground time since the session began, across all segments.
+    func elapsed(at now: Date = Date()) -> TimeInterval {
+        accumulated + (segmentStart.map { max(0, now.timeIntervalSince($0)) } ?? 0)
+    }
+
+    mutating func resume(at now: Date = Date()) {
+        guard segmentStart == nil else { return }
+        segmentStart = now
+    }
+
+    /// Ends the current segment and returns its duration, or 0 if already paused.
+    mutating func pause(at now: Date = Date()) -> TimeInterval {
+        guard let start = segmentStart else { return 0 }
+        let duration = max(0, now.timeIntervalSince(start))
+        accumulated += duration
+        segmentStart = nil
+        return duration
+    }
+}
+
 /// Manages authorization and recording of Mindful Sessions to Apple HealthKit.
 @MainActor
 class HealthKitManager: ObservableObject {
@@ -29,6 +56,8 @@ class HealthKitManager: ObservableObject {
         isAuthorized = (status == .sharingAuthorized)
     }
 
+    /// Calls back with whether the app can actually save. HealthKit's own `success` only means the
+    /// request was processed, and is true even when the user denies access.
     func requestAuthorization(completion: @escaping (Bool) -> Void) {
         guard isHealthDataAvailable,
               let mindfulType = HKObjectType.categoryType(forIdentifier: .mindfulSession) else {
@@ -38,13 +67,13 @@ class HealthKitManager: ObservableObject {
 
         let typesToWrite: Set<HKSampleType> = [mindfulType]
 
-        healthStore.requestAuthorization(toShare: typesToWrite, read: nil) { [weak self] success, error in
+        healthStore.requestAuthorization(toShare: typesToWrite, read: nil) { [weak self] _, error in
             Task { @MainActor in
                 if let error = error {
                     print("HealthKit authorization error: \(error.localizedDescription)")
                 }
                 self?.checkAuthorizationStatus()
-                completion(success && error == nil)
+                completion(self?.isAuthorized ?? false)
             }
         }
     }

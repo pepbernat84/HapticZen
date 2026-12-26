@@ -132,6 +132,10 @@ struct CanvasView: View {
                 MenuOverlayView()
                     .environmentObject(appState)
             }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+                // A drag cancelled by the system never reaches onEnded; close it so inactive time isn't recorded
+                viewModel.onDragEnded(texture: activeTexture, preferences: appState.preferences)
+            }
             .onChange(of: appState.isMenuPresented) { isPresented in
                 if isPresented {
                     viewModel.onDragEnded(texture: activeTexture, preferences: appState.preferences)

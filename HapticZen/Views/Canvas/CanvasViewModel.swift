@@ -13,6 +13,7 @@ class CanvasViewModel: ObservableObject {
     private var lastRippleSpawnTime: TimeInterval = 0
     private var lastParticleSpawnTime: TimeInterval = 0
     private var dragStartTime: TimeInterval?
+    private var idleTask: Task<Void, Never>?
 
     struct RippleEffect: Identifiable {
         let id = UUID()
@@ -31,14 +32,18 @@ class CanvasViewModel: ObservableObject {
     }
 
     func onDragChanged(value: DragGesture.Value, canvasSize: CGSize, texture: HapticTexture, preferences: UserPreferences) {
+        handleDrag(to: value.location, canvasSize: canvasSize, texture: texture, preferences: preferences)
+    }
+
+    func handleDrag(to location: CGPoint, canvasSize: CGSize, texture: HapticTexture, preferences: UserPreferences) {
         let now = Date().timeIntervalSinceReferenceDate
         if dragStartTime == nil {
             dragStartTime = now
         }
-        dragState.update(to: value.location, timestamp: now)
+        dragState.update(to: location, timestamp: now)
         
         // Update visual feedback state
-        touchPoints.append(value.location)
+        touchPoints.append(location)
         if touchPoints.count > 30 {
             touchPoints.removeFirst()
         }
@@ -52,7 +57,7 @@ class CanvasViewModel: ObservableObject {
         if style == .ripple && now - lastRippleSpawnTime > 0.12 && dragState.velocity > 20 {
             lastRippleSpawnTime = now
             activeRipplePoints.append(RippleEffect(
-                position: value.location,
+                position: location,
                 startTime: now,
                 maxRadius: min(130, max(45, dragState.velocity * 0.12))
             ))
@@ -73,7 +78,7 @@ class CanvasViewModel: ObservableObject {
                 let speed = CGFloat.random(in: 30...min(250, max(60, dragState.velocity * 0.35)))
                 let vel = CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed)
                 activeParticles.append(ParticleEffect(
-                    position: value.location,
+                    position: location,
                     velocity: vel,
                     startTime: now,
                     size: CGFloat.random(in: 3...8),
@@ -95,6 +100,22 @@ class CanvasViewModel: ObservableObject {
             texture: texture,
             preferences: preferences
         )
+        scheduleIdleStop(for: texture)
+    }
+
+    /// The gesture sends no events while the finger rests, so continuous textures would otherwise
+    /// keep playing at the last speed. The next movement starts them again.
+    private func scheduleIdleStop(for texture: HapticTexture) {
+        idleTask?.cancel()
+        idleTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 150_000_000)
+            guard !Task.isCancelled, let self = self else { return }
+            self.dragState.velocity = 0
+            if texture.isContinuous {
+                HapticEngine.shared.stopContinuousPattern()
+                AudioEngine.shared.stopContinuousClip()
+            }
+        }
     }
 
     func onDragEnded(texture: HapticTexture, preferences: UserPreferences? = nil) {
@@ -105,6 +126,8 @@ class CanvasViewModel: ObservableObject {
             }
         }
         dragStartTime = nil
+        idleTask?.cancel()
+        idleTask = nil
         dragState.endDrag()
         touchPoints.removeAll()
         // Connect to Haptics & Audio engines (Phases 2 & 3)

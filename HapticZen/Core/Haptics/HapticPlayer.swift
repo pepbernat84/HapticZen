@@ -25,6 +25,12 @@ class HapticPlayer {
             sharpnessMultiplier: preferences.hapticSharpnessMultiplier
         )
 
+        let params = HapticTextureMapper.dynamicParameters(
+            intensity: intensity,
+            sharpness: sharpness,
+            eventSharpness: texture.baseSharpness
+        )
+
         if texture.isContinuous {
             if activeContinuousPlayer == nil || currentTextureID != texture.id {
                 stop()
@@ -32,6 +38,8 @@ class HapticPlayer {
                 do {
                     let player = try engine.makeAdvancedPlayer(with: pattern)
                     player.loopEnabled = true
+                    // Set the level before starting, since the pattern itself plays at full intensity
+                    try? player.sendParameters(params, atTime: CHHapticTimeImmediate)
                     try player.start(atTime: 0)
                     activeContinuousPlayer = player
                     currentTextureID = texture.id
@@ -41,18 +49,8 @@ class HapticPlayer {
             }
 
             // Send dynamic parameter updates modulated by velocity
-            let intensityParam = CHHapticDynamicParameter(
-                parameterID: .hapticIntensityControl,
-                value: intensity,
-                relativeTime: 0
-            )
-            let sharpnessParam = CHHapticDynamicParameter(
-                parameterID: .hapticSharpnessControl,
-                value: sharpness,
-                relativeTime: 0
-            )
             do {
-                try activeContinuousPlayer?.sendParameters([intensityParam, sharpnessParam], atTime: 0)
+                try activeContinuousPlayer?.sendParameters(params, atTime: 0)
             } catch {
                 print("Failed to send dynamic parameters: \(error)")
                 activeContinuousPlayer = nil
@@ -67,17 +65,12 @@ class HapticPlayer {
             let minInterval: TimeInterval = max(0.04, min(0.28, 120.0 / Double(max(10, velocity))))
             if now - lastTransientPlayTime >= minInterval {
                 lastTransientPlayTime = now
-                playTransient(texture: texture, intensity: intensity, sharpness: sharpness, engine: engine)
+                playTransient(texture: texture, params: params, engine: engine)
             }
         }
     }
 
-    private func playTransient(texture: HapticTexture, intensity: Float, sharpness: Float, engine: CHHapticEngine) {
-        let params = [
-            CHHapticDynamicParameter(parameterID: .hapticIntensityControl, value: intensity, relativeTime: 0),
-            CHHapticDynamicParameter(parameterID: .hapticSharpnessControl, value: sharpness, relativeTime: 0)
-        ]
-
+    private func playTransient(texture: HapticTexture, params: [CHHapticDynamicParameter], engine: CHHapticEngine) {
         func triggerCachedOrNew() throws {
             let player: CHHapticPatternPlayer
             if let existing = cachedTransientPlayers[texture.id] {
@@ -152,7 +145,7 @@ class HapticPlayer {
                 let event = CHHapticEvent(
                     eventType: .hapticContinuous,
                     parameters: [
-                        CHHapticEventParameter(parameterID: .hapticIntensity, value: texture.baseIntensity),
+                        CHHapticEventParameter(parameterID: .hapticIntensity, value: 1.0),
                         CHHapticEventParameter(parameterID: .hapticSharpness, value: texture.baseSharpness)
                     ],
                     relativeTime: 0,
@@ -165,7 +158,7 @@ class HapticPlayer {
                 let event = CHHapticEvent(
                     eventType: .hapticTransient,
                     parameters: [
-                        CHHapticEventParameter(parameterID: .hapticIntensity, value: texture.baseIntensity),
+                        CHHapticEventParameter(parameterID: .hapticIntensity, value: 1.0),
                         CHHapticEventParameter(parameterID: .hapticSharpness, value: texture.baseSharpness)
                     ],
                     relativeTime: 0

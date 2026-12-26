@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var appState: AppState
+    @State private var isHealthDeniedAlertPresented = false
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -290,9 +291,15 @@ struct SettingsView: View {
                 HealthKitManager.shared.requestAuthorization { success in
                     if !success {
                         appState.preferences.isHealthKitTrackingEnabled = false
+                        isHealthDeniedAlertPresented = true
                     }
                 }
             }
+        }
+        .alert("settings.wellness.healthkit.denied.title", isPresented: $isHealthDeniedAlertPresented) {
+            Button("store.alert.ok", role: .cancel) {}
+        } message: {
+            Text("settings.wellness.healthkit.denied.message")
         }
     }
 

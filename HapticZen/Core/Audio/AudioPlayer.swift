@@ -29,8 +29,7 @@ class AudioPlayer {
 
         // Map velocity to volume and varispeed rate
         let normalizedVelocity = Float(min(1.0, max(0.0, velocity / 600.0)))
-        let targetVolume = max(0.1, min(1.0, (0.35 + 0.65 * normalizedVelocity) * Float(preferences.audioVolume)))
-        playerNode.volume = targetVolume
+        playerNode.volume = Self.textureVolume(normalizedVelocity: normalizedVelocity, masterVolume: preferences.audioVolume)
 
         let pitchSensitivity = Float(preferences.audioPitchSensitivity)
         let rateOffset = (normalizedVelocity - 0.5) * 0.5 * pitchSensitivity
@@ -72,6 +71,11 @@ class AudioPlayer {
                 }
             }
         }
+    }
+
+    /// Louder with faster strokes; silent when the user sets the volume to 0%.
+    static func textureVolume(normalizedVelocity: Float, masterVolume: Double) -> Float {
+        max(0.0, min(1.0, (0.35 + 0.65 * normalizedVelocity) * Float(masterVolume)))
     }
 
     func stop(playerNode: AVAudioPlayerNode) {
@@ -139,9 +143,16 @@ class AudioPlayer {
 
         guard let channels = buffer.floatChannelData else { return nil }
         var yPrevious: Float = 0.0
-        var _: Float = 0.0
+        var dropAge: Float = 0.0
+        var dropFrequency: Float = 0.0
+        var dropAmplitude: Float = 0.0
 
-        for i in 0..<Int(frameCount) {
+        // Render slightly past the end: the extra tail is blended into the start to hide the loop seam
+        let loopFrames = Int(frameCount)
+        let fadeFrames = Int(sampleRate * 0.08)
+        var samples = [Float](repeating: 0, count: loopFrames + fadeFrames)
+
+        for i in 0..<samples.count {
             let t = Float(i) / sampleRate
             let loopProgress = Float(i) / Float(frameCount)
             let sample: Float
@@ -173,13 +184,20 @@ class AudioPlayer {
                 let droplet = dropletCycle > 0.98 ? sin(2.0 * .pi * 1200.0 * t) * 0.25 : 0.0
                 sample = (pink * 0.6 + droplet) * 0.75
 
-            case "ocean_drift":
+            case "ocean_drift": // "Night Rain"; the ID is kept because it is saved in user preferences
                 let white = Float.random(in: -1.0...1.0)
-                let alpha: Float = 0.03
-                let brown = yPrevious + alpha * (white - yPrevious)
-                yPrevious = brown
-                let waveEnvelope = 0.25 + 0.75 * pow(sin(.pi * Float(loopProgress)), 2)
-                sample = brown * waveEnvelope * 1.4
+                let alpha: Float = 0.25
+                let rain = yPrevious + alpha * (white - yPrevious)
+                yPrevious = rain
+                // Individual raindrops: short decaying pings at random moments, over a constant bed
+                if Float.random(in: 0.0..<1.0) < 30.0 / sampleRate {
+                    dropAge = 0.0
+                    dropFrequency = Float.random(in: 900.0...2600.0)
+                    dropAmplitude = Float.random(in: 0.04...0.16)
+                }
+                let drop = sin(2.0 * .pi * dropFrequency * dropAge) * exp(-dropAge * 140.0) * dropAmplitude
+                dropAge += 1.0 / sampleRate
+                sample = rain * 0.45 + drop
 
             case "zenGarden":
                 let white = Float.random(in: -1.0...1.0)
@@ -193,22 +211,17 @@ class AudioPlayer {
                 sample = 0.0
             }
 
-            channels[0][i] = sample
-            channels[1][i] = sample
+            samples[i] = sample
         }
 
-        // Seamless loop crossfade (head-tail blending) to avoid volume dips at boundaries
-        let fadeFrames = Int(sampleRate * 0.08)
-        for ch in 0..<2 {
-            let channelData = channels[ch]
-            for i in 0..<fadeFrames {
-                let fadeGain = Float(i) / Float(fadeFrames)
-                let headSample = channelData[i]
-                let tailSample = channelData[Int(frameCount) - fadeFrames + i]
-                let blended = headSample * fadeGain + tailSample * (1.0 - fadeGain)
-                channelData[i] = blended
-                channelData[Int(frameCount) - fadeFrames + i] = blended
-            }
+        // The last frame is followed naturally by the extra tail, which fades into the original start
+        for i in 0..<fadeFrames {
+            let fadeGain = Float(i) / Float(fadeFrames)
+            samples[i] = samples[i] * fadeGain + samples[loopFrames + i] * (1.0 - fadeGain)
+        }
+        for i in 0..<loopFrames {
+            channels[0][i] = samples[i]
+            channels[1][i] = samples[i]
         }
 
         ambientBuffers[soundscape.id] = buffer

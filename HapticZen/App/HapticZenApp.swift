@@ -40,7 +40,7 @@ struct HapticZenApp: App {
             SharedDataManager.sync(from: appState.preferences)
         case .background, .inactive:
             HapticEngine.shared.stop()
-            AudioEngine.shared.stop()
+            AudioEngine.shared.suspendForBackground()
         @unknown default:
             break
         }

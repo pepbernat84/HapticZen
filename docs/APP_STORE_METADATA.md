@@ -6,14 +6,15 @@ Document de referència preparat per copiar i enganxar directament a **App Store
 
 ## 1. Configuració General de l'App
 
-* **Nom de l'App**: `Haptic Zen`
+* **Nom a l'App Store**: `Haptic Zen: Calm & ASMR` («Haptic Zen» ja l'usa una altra app; sota la icona hi surt «Haptic Zen»)
 * **Bundle ID (App principal)**: `com.hapticzen.app`
 * **Bundle ID (Widget Extension)**: `com.hapticzen.app.widget`
 * **App Group**: `group.com.hapticzen`
 * **Categoria principal**: Health & Fitness
 * **Categoria secundària**: Lifestyle
-* **Edat (Age Rating)**: 4+ (sense contingut restringit)
-* **Copyright**: `© 2026 Haptic Zen`
+* **Edat (Age Rating)**: 9+ (declara temes de benestar; 4+ en sistemes anteriors a la versió 26)
+* **Copyright**: `2026 Josep Bernat Sanchez Moner`
+* **Preu i disponibilitat**: gratuïta, 174 països (sense la Xina continental), només iPhone (ni Mac ni Vision Pro)
 * **Encriptació (`ITSAppUsesNonExemptEncryption`)**: `NO` (ja declarat a `Info.plist`)
 
 ### Configuració ràpida de signatura per a dispositiu i TestFlight
@@ -48,22 +49,22 @@ Aquest valor es conservarà automàticament en futures regeneracions de `project
 
   DISSENYAT PER AL TAPTIC ENGINE
   Llisca el dit per un llenç fosc i minimalista i sent com la pantalla respon en temps real a la velocitat i el ritme del teu moviment amb patrons Core Haptics d'alta precisió i àudio espacial ASMR:
-  • Bambolles de plàstic (Bubble Wrap) — gratuïta
+  • Plàstic de bombolles (Bubble Wrap) — gratuïta
   • Sorra cinètica (Kinetic Sand) — gratuïta
   • Màquina d'escriure (Typewriter) — Paquet Mecànic
   • Engranatges (Gears) — Paquet Mecànic
   • Pluja intensa (Heavy Rain) — Paquet Natural
-  • Petjades a la neu (Stepping Snow) — Paquet Natural
+  • Trepitjant neu (Stepping Snow) — Paquet Natural
 
   RESPIRACIÓ GUIADA HÀPTICA
-  Tanca els ulls i segueix el ritme amb el dit sobre la pantalla. El motor hàptic modula la intensitat de forma progressiva per guiar cada fase de quatre tècniques provades:
+  Tanca els ulls i segueix el ritme amb el dit sobre la pantalla. El motor hàptic modula la intensitat de forma progressiva per guiar cada fase de quatre tècniques conegudes:
   • Calma 4-2-6-2 (Paced) per activar la resposta parasimpàtica
   • Respiració quadrada 4-4-4-4 (Box Breathing) per a concentració
   • Tècnica 4-7-8 per a relaxació profunda i descans
-  • Coherència ressonant 5-0-5-0 per a equilibri HRV
+  • Coherència cardíaca 5-5 per a equilibri HRV
 
   PAISATGES SONORS I PERSONALITZACIÓ
-  • 5 paisatges sonors continus generats en estèreo (Jardí Zen, Ressonància Còsmica, Bols Tibetans, Riuet del Bosc i Pluja Nocturna).
+  • 5 paisatges sonors continus generats en estèreo (Jardí Zen, Ressonància Còsmica, Bols Tibetans, Rierol del Bosc i Pluja Nocturna).
   • Ajust fi d'intensitat hàptica, nitidesa, volum, sensibilitat tonal i estil visual (Ones, Partícules o Ombra).
   • Objectiu diari personalitzable (de 5 a 60 minuts) sincronitzat amb els widgets de la pantalla d'inici i de bloqueig.
   • Integració opcional amb Apple Health (Mindful Minutes).
@@ -91,19 +92,19 @@ Aquest valor es conservarà automàticament en futures regeneracions de `project
 
   DISEÑADO PARA EL TAPTIC ENGINE
   Desliza el dedo por un lienzo oscuro y minimalista y siente cómo la pantalla responde en tiempo real a la velocidad y al ritmo de tu movimiento con patrones Core Haptics de alta precisión y audio espacial ASMR:
-  • Papel de burbujas (Bubble Wrap) — gratuita
+  • Plástico de burbujas (Bubble Wrap) — gratuita
   • Arena cinética (Kinetic Sand) — gratuita
   • Máquina de escribir (Typewriter) — Paquete Mecánico
   • Engranajes (Gears) — Paquete Mecánico
   • Lluvia intensa (Heavy Rain) — Paquete Naturaleza
-  • Pisadas en la nieve (Stepping Snow) — Paquete Naturaleza
+  • Pisando nieve (Stepping Snow) — Paquete Naturaleza
 
   RESPIRACIÓN GUIADA HÁPTICA
-  Cierra los ojos y sigue el ritmo con el dedo sobre la pantalla. El motor háptico modula la intensidad de forma progresiva en cada fase de cuatro técnicas científicamente calibradas:
+  Cierra los ojos y sigue el ritmo con el dedo sobre la pantalla. El motor háptico modula la intensidad de forma progresiva en cada fase de cuatro técnicas conocidas:
   • Calma 4-2-6-2 para activar el sistema parasimpático
   • Respiración cuadrada 4-4-4-4 (Box Breathing) para concentración
   • Técnica 4-7-8 para relajación profunda y descanso
-  • Coherencia resonante 5-0-5-0 para equilibrio HRV
+  • Coherencia cardíaca 5-5 para equilibrio HRV
 
   PAISAJES SONOROS Y PERSONALIZACIÓN
   • 5 paisajes sonoros continuos en estéreo (Jardín Zen, Resonancia Cósmica, Cuencos Tibetanos, Arroyo del Bosque y Lluvia Nocturna).
@@ -142,11 +143,11 @@ Aquest valor es conservarà automàticament en futures regeneracions de `project
   • Stepping Snow — Nature Pack
 
   HAPTIC-GUIDED BREATHING
-  Close your eyes and rest a finger on the breathing sphere. Continuous haptic modulation guides every inhale, hold, and exhale across four calibrated techniques:
+  Close your eyes and rest a finger on the breathing sphere. Continuous haptic modulation guides every inhale, hold, and exhale across four well-known techniques:
   • Paced 4-2-6-2 for parasympathetic calming
   • Box Breathing 4-4-4-4 for focus and emotional balance
   • 4-7-8 Relaxation for deep calm and sleep readiness
-  • Resonant 5-0-5-0 for Heart Rate Variability coherence
+  • Resonant Coherence 5-5 for Heart Rate Variability coherence
 
   AMBIENT SOUNDSCAPES & PERSONALIZATION
   • 5 seamless stereo soundscapes (Zen Garden, Cosmic Resonance, Tibetan Bowls, Forest Stream, and Night Rain).
@@ -169,15 +170,15 @@ Configurar a **App Store Connect → Monetization → In-App Purchases** amb els
 | `com.hapticzen.pack.mechanical` | Non-Consumable | Sí | $1.99 | Paquet Mecànic / Paquete Mecánico / Mechanical Pack |
 | `com.hapticzen.pack.nature` | Non-Consumable | Sí | $1.99 | Paquet Natural / Paquete Naturaleza / Nature Pack |
 
-Descripcions per a revisió:
+Descripcions *(màx. 45 caràcters)*:
 * **`com.hapticzen.pack.mechanical`**:
-  * `ca`: *Sensacions mecàniques de precisió i clics tàctils satisfactoris (Màquina d'escriure i Engranatges).*
-  * `es`: *Sensaciones mecánicas de precisión y clics táctiles satisfactorios (Máquina de escribir y Engranajes).*
-  * `en`: *Precision mechanical clicks and satisfying tactile feedback (Typewriter and Gears).*
+  * `ca`: *Textures de màquina d'escriure i engranatges*
+  * `es`: *Texturas de máquina de escribir y engranajes*
+  * `en`: *Typewriter and precision gears textures*
 * **`com.hapticzen.pack.nature`**:
-  * `ca`: *Experiències orgàniques i naturals immersives amb sons ASMR (Pluja intensa i Petjades a la neu).*
-  * `es`: *Experiencias orgánicas y naturales inmersivas con sonidos ASMR (Lluvia intensa y Pisadas en la nieve).*
-  * `en`: *Immersive organic and natural experiences with ASMR soundscapes (Heavy Rain and Stepping Snow).*
+  * `ca`: *Textures de pluja intensa i neu trepitjada*
+  * `es`: *Texturas de lluvia intensa y nieve pisada*
+  * `en`: *Heavy rain and stepping on snow textures*
 
 ---
 
@@ -187,7 +188,7 @@ Coherent amb `HapticZen/Resources/PrivacyInfo.xcprivacy` i `HapticZenWidgets/Pri
 
 * **Data Not Collected**: Seleccionar **"No, we do not collect data from this app."**
   * L'app no envia cap dada fora del dispositiu, no fa servir analítica ni SDKs de tercers, i les dades de HealthKit només s'escriuen localment a l'app Salut d'Apple sota permís explícit de l'usuari (`NSHealthUpdateUsageDescription`).
-* **URL de Política de Privadesa**: Publica [`docs/privacy.html`](privacy.html) (per exemple via GitHub Pages) i enganxa la URL resultant a App Store Connect.
+* **URL de Política de Privadesa**: `https://pepbernat84.github.io/HapticZen/privacy.html` (també serveix com a URL de suport).
 
 ---
 

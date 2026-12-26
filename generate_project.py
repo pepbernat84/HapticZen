@@ -45,6 +45,8 @@ def get_file_type(filename: str) -> str:
         return "text.plist.xml"
     elif filename.endswith(".storekit"):
         return "file.storekit"
+    elif filename.endswith(".strings"):
+        return "text.plist.strings"
     return "text"
 
 def scan_dir(base_dir, current_path=""):
@@ -171,6 +173,8 @@ def create_pbxproj(team_id: str = ""):
     
     # 1. Scan App Files
     app_file_uuids = []
+    # Files inside `<lang>.lproj` folders, keyed by their folder and name: one variant group for all languages
+    localized_files = {}
     for item in app_files:
         rel_path = item["name"]
         parts = rel_path.replace("\\", "/").split("/")
@@ -180,6 +184,12 @@ def create_pbxproj(team_id: str = ""):
         file_uuid = gen_uuid(f"FileRef:App:{rel_path}")
         build_file_uuid = gen_uuid(f"BuildFile:App:{rel_path}")
         file_type = get_file_type(filename)
+
+        if dir_parts and dir_parts[-1].endswith(".lproj"):
+            language = dir_parts[-1][:-len(".lproj")]
+            localized_files.setdefault((tuple(dir_parts[:-1]), filename), []).append((language, file_uuid))
+            file_refs.append(f'\t\t{file_uuid} /* {language} */ = {{isa = PBXFileReference; lastKnownFileType = {file_type}; name = {language}; path = "{language}.lproj/{filename}"; sourceTree = "<group>"; }};')
+            continue
         
         if dir_parts:
             parent_group_uuid = get_or_create_group(dir_parts, app_group_uuid, app_groups, "App")
@@ -202,6 +212,25 @@ def create_pbxproj(team_id: str = ""):
                 w_loc_build_uuid = gen_uuid(f"BuildFile:WidgetsShared:{rel_path}")
                 build_files.append(f'\t\t{w_loc_build_uuid} /* {filename} in Resources */ = {{isa = PBXBuildFile; fileRef = {file_uuid} /* {filename} */; }};')
                 widgets_resource_build_files.append(f'\t\t\t\t{w_loc_build_uuid} /* {filename} in Resources */,')
+
+    variant_groups = []
+    for (dir_parts, filename), languages in localized_files.items():
+        variant_key = "/".join([*dir_parts, filename])
+        variant_uuid = gen_uuid(f"VariantGroup:App:{variant_key}")
+        variant_build_uuid = gen_uuid(f"BuildFile:VariantGroup:App:{variant_key}")
+        parent_group_uuid = get_or_create_group(dir_parts, app_group_uuid, app_groups, "App")
+        next(g for g in app_groups.values() if g["uuid"] == parent_group_uuid)["children"].append(variant_uuid)
+        children = "\n".join(f"\t\t\t\t{ref} /* {language} */," for language, ref in languages)
+        variant_groups.append(f'''\t\t{variant_uuid} /* {filename} */ = {{
+\t\t\tisa = PBXVariantGroup;
+\t\t\tchildren = (
+{children}
+\t\t\t);
+\t\t\tname = "{filename}";
+\t\t\tsourceTree = "<group>";
+\t\t}};''')
+        build_files.append(f'\t\t{variant_build_uuid} /* {filename} in Resources */ = {{isa = PBXBuildFile; fileRef = {variant_uuid} /* {filename} */; }};')
+        app_resource_build_files.append(f'\t\t\t\t{variant_build_uuid} /* {filename} in Resources */,')
 
     # 2. Scan Test Files
     tests_file_uuids = []
@@ -608,6 +637,10 @@ def create_pbxproj(team_id: str = ""):
 \t\t}};
 /* End PBXTargetDependency section */
 
+/* Begin PBXVariantGroup section */
+{chr(10).join(variant_groups)}
+/* End PBXVariantGroup section */
+
 /* Begin XCBuildConfiguration section */
 \t\t{proj_debug_config_uuid} /* Debug */ = {{
 \t\t\tisa = XCBuildConfiguration;
@@ -673,6 +706,7 @@ def create_pbxproj(team_id: str = ""):
 \t\t\t\tENABLE_PREVIEWS = YES;
 \t\t\t\tGENERATE_INFOPLIST_FILE = YES;
 \t\t\t\tINFOPLIST_FILE = "HapticZen/Info.plist";
+\t\t\t\tINFOPLIST_KEY_CFBundleDisplayName = "Haptic Zen";
 \t\t\t\tINFOPLIST_KEY_NSHealthShareUsageDescription = "Haptic Zen links with Apple Health to track your mindful sessions and relaxation progress.";
 \t\t\t\tINFOPLIST_KEY_NSHealthUpdateUsageDescription = "Haptic Zen saves your guided breathing and tactile relaxation sessions as Mindful Minutes in Apple Health.";
 \t\t\t\tINFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -703,6 +737,7 @@ def create_pbxproj(team_id: str = ""):
 \t\t\t\tENABLE_PREVIEWS = YES;
 \t\t\t\tGENERATE_INFOPLIST_FILE = YES;
 \t\t\t\tINFOPLIST_FILE = "HapticZen/Info.plist";
+\t\t\t\tINFOPLIST_KEY_CFBundleDisplayName = "Haptic Zen";
 \t\t\t\tINFOPLIST_KEY_NSHealthShareUsageDescription = "Haptic Zen links with Apple Health to track your mindful sessions and relaxation progress.";
 \t\t\t\tINFOPLIST_KEY_NSHealthUpdateUsageDescription = "Haptic Zen saves your guided breathing and tactile relaxation sessions as Mindful Minutes in Apple Health.";
 \t\t\t\tINFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

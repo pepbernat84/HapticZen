@@ -1,0 +1,3 @@
+/* Siri and Spotlight phrases. The keys must match HapticZenShortcuts. */
+"Start breathing with ${applicationName}" = "Comença a respirar amb ${applicationName}";
+"Breathe for ${length} with ${applicationName}" = "Respira ${length} amb ${applicationName}";

@@ -221,6 +221,10 @@ struct SettingsView: View {
 
                         Divider().background(Color.white.opacity(0.08))
 
+                        ReminderSettingsView()
+
+                        Divider().background(Color.white.opacity(0.08))
+
                         Toggle(isOn: $appState.preferences.isHealthKitTrackingEnabled) {
                             HStack(spacing: 10) {
                                 ZenIconOrb(

@@ -20,12 +20,26 @@ struct GuidedBreathingView: View {
     @State private var phaseStartTime: Date = Date()
     @State private var displayedMindfulSeconds: Int = 0
     @State private var isSessionFinished: Bool = false
+    /// Identifies the running session; a new value restarts the phase loop.
+    @State private var sessionID = UUID()
+    /// Length of the timed session that has just ended, while its summary is on screen.
+    @State private var completedSeconds: TimeInterval?
 
     // @State keeps one player across re-renders: the gesture and the phase loop must drive the same instance
     @State private var hapticPlayer = BreathingHapticPlayer()
 
     private var activePattern: BreathingPattern {
         appState.preferences.selectedBreathingPattern
+    }
+
+    private var sessionLength: BreathingSessionLength {
+        BreathingSessionLength(minutes: appState.preferences.breathingSessionMinutes)
+    }
+
+    /// Time left in a timed session, or time breathed so far in one without limit.
+    private var displayedTime: String {
+        let elapsed = TimeInterval(displayedMindfulSeconds)
+        return formatMindfulTime(sessionLength.isTimed ? sessionLength.remaining(elapsed: elapsed) : elapsed)
     }
 
     private var phasePrimaryColor: Color {
@@ -89,7 +103,51 @@ struct GuidedBreathingView: View {
     var body: some View {
         // Reading the height also keeps this view inside its space, so it can't push the menu tabs off screen
         GeometryReader { proxy in
-            content(isCompact: proxy.size.height < Self.compactHeight)
+            if let completedSeconds {
+                BreathingSummaryView(
+                    sessionSeconds: completedSeconds,
+                    isCompact: proxy.size.height < Self.compactHeight,
+                    onRepeat: startSession,
+                    onDone: { dismiss() }
+                )
+                .transition(.opacity)
+            } else {
+                content(isCompact: proxy.size.height < Self.compactHeight)
+            }
+        }
+        .task(id: sessionID) {
+            while !Task.isCancelled && !isSessionFinished {
+                try? await Task.sleep(for: .milliseconds(100), tolerance: .milliseconds(20))
+                guard !Task.isCancelled && !isSessionFinished else { break }
+                updateTimerAndPhase()
+            }
+        }
+        .onAppear {
+            startSession()
+            if appState.preferences.isHealthKitTrackingEnabled && !HealthKitManager.shared.isAuthorized {
+                HealthKitManager.shared.requestAuthorization { success in
+                    if !success {
+                        appState.preferences.isHealthKitTrackingEnabled = false
+                    }
+                }
+            }
+        }
+        .onChange(of: reduceMotion) { isReduced in
+            if isReduced {
+                circleScale = 0.75
+            }
+        }
+        .onChange(of: appState.breathingRequestID) { _ in
+            restartSession()
+        }
+        .onDisappear {
+            stopSession()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            pauseSession()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            resumeSession()
         }
     }
 
@@ -152,7 +210,7 @@ struct GuidedBreathingView: View {
                             Image(systemName: activePattern.iconName)
                                 .font(.system(.footnote, weight: .semibold))
                                 .foregroundStyle(phaseGradient)
-                            Text(activePattern.displayNameKey)
+                            Text(activePattern.shortNameKey)
                                 .font(.system(.footnote, design: .rounded, weight: .semibold))
                                 .foregroundColor(.white)
                                 .lineLimit(1)
@@ -176,30 +234,55 @@ struct GuidedBreathingView: View {
 
                     Spacer()
 
-                    HStack(spacing: 6) {
-                        Circle()
-                            .fill(phasePrimaryColor)
-                            .frame(width: 6, height: 6)
-                            .shadow(color: phasePrimaryColor, radius: 5)
-                        Image(systemName: "heart.text.square.fill")
-                            .foregroundStyle(phaseGradient)
-                        Text(formatMindfulTime(TimeInterval(displayedMindfulSeconds)))
-                            .font(.system(.callout, design: .monospaced, weight: .bold))
-                            .foregroundColor(.white)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                    // Session length, with the time left or breathed so far
+                    Menu {
+                        ForEach(BreathingSessionLength.options, id: \.self) { minutes in
+                            Button {
+                                selectLength(minutes)
+                            } label: {
+                                HStack {
+                                    if minutes == 0 {
+                                        Text("breathing.length.free")
+                                    } else {
+                                        Text("stats.minutes \(minutes)")
+                                    }
+                                    if sessionLength.minutes == minutes {
+                                        Image(systemName: "checkmark")
+                                    }
+                                }
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(phasePrimaryColor)
+                                .frame(width: 6, height: 6)
+                                .shadow(color: phasePrimaryColor, radius: 5)
+                            Image(systemName: sessionLength.isTimed ? "timer" : "infinity")
+                                .foregroundStyle(phaseGradient)
+                            Text(displayedTime)
+                                .font(.system(.callout, design: .monospaced, weight: .bold))
+                                .foregroundColor(.white)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.system(.caption2, weight: .bold))
+                                .foregroundColor(.zenTextSecondary)
+                        }
+                        .padding(.horizontal, 13)
+                        .padding(.vertical, 8)
+                        .background(
+                            Capsule()
+                                .fill(.ultraThinMaterial)
+                                .overlay(Capsule().fill(Color.zenCardBackground.opacity(0.85)))
+                        )
+                        .overlay(
+                            Capsule()
+                                .strokeBorder(LinearGradient.zenGlassBorder(accent: phasePrimaryColor), lineWidth: 1)
+                        )
                     }
-                    .padding(.horizontal, 13)
-                    .padding(.vertical, 8)
-                    .background(
-                        Capsule()
-                            .fill(.ultraThinMaterial)
-                            .overlay(Capsule().fill(Color.zenCardBackground.opacity(0.85)))
-                    )
-                    .overlay(
-                        Capsule()
-                            .strokeBorder(LinearGradient.zenGlassBorder(accent: phasePrimaryColor), lineWidth: 1)
-                    )
+                    .accessibilityLabel(Text("breathing.length.title"))
+                    .accessibilityValue(Text(displayedTime))
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 14)
@@ -362,51 +445,43 @@ struct GuidedBreathingView: View {
                 }
             }
         }
-        .task {
-            while !Task.isCancelled && !isSessionFinished {
-                try? await Task.sleep(for: .milliseconds(100), tolerance: .milliseconds(20))
-                guard !Task.isCancelled && !isSessionFinished else { break }
-                updateTimerAndPhase()
-            }
-        }
-        .onAppear {
-            isSessionFinished = false
-            let now = Date()
-            sessionClock = MindfulSessionClock()
-            sessionClock.resume(at: now)
-            phaseStartTime = now
-            displayedMindfulSeconds = 0
-            circleScale = reduceMotion ? 0.75 : 0.4
-            startPhase(firstActivePhase(for: activePattern))
-            if appState.preferences.isHealthKitTrackingEnabled && !HealthKitManager.shared.isAuthorized {
-                HealthKitManager.shared.requestAuthorization { success in
-                    if !success {
-                        appState.preferences.isHealthKitTrackingEnabled = false
-                    }
-                }
-            }
-        }
-        .onChange(of: reduceMotion) { isReduced in
-            if isReduced {
-                circleScale = 0.75
-            }
-        }
-        .onDisappear {
-            stopSession()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
-            pauseSession()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            resumeSession()
-        }
     }
 
-    private func firstActivePhase(for pattern: BreathingPattern) -> BreathingPhase {
-        if pattern.duration(for: .inhale) > 0 {
-            return .inhale
+    private func startSession() {
+        completedSeconds = nil
+        isSessionFinished = false
+        sessionClock = MindfulSessionClock()
+        sessionClock.resume()
+        displayedMindfulSeconds = 0
+        circleScale = reduceMotion ? 0.75 : 0.4
+        sessionID = UUID()
+        keepScreenAwake(sessionLength.isTimed)
+        startPhase(activePattern.firstPhase)
+    }
+
+    /// Saves what has been breathed so far and starts again.
+    private func restartSession() {
+        stopSession()
+        startSession()
+    }
+
+    /// Ends a timed session with a soft tap and shows its summary.
+    private func completeSession() {
+        let seconds = sessionClock.elapsed()
+        stopSession()
+        ReviewPrompt().recordCompletedSession()
+        if appState.preferences.isHapticsEnabled {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
-        return BreathingPhase.allCases.first { pattern.duration(for: $0) > 0 } ?? .inhale
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.8)) {
+            completedSeconds = seconds
+        }
+        UIAccessibility.post(notification: .screenChanged, argument: nil)
+    }
+
+    /// Without this the iPhone would lock halfway through a timed session, since nobody touches the screen.
+    private func keepScreenAwake(_ isAwake: Bool) {
+        UIApplication.shared.isIdleTimerDisabled = isAwake
     }
 
     private func startPhase(_ phase: BreathingPhase) {
@@ -438,7 +513,12 @@ struct GuidedBreathingView: View {
         let duration = max(0.1, activePattern.duration(for: currentPhase))
         let phaseElapsed = now.timeIntervalSince(phaseStartTime)
         if phaseElapsed >= duration {
-            advancePhase()
+            let next = activePattern.nextPhase(after: currentPhase)
+            if next == activePattern.firstPhase, sessionLength.isReached(elapsed: sessionClock.elapsed(at: now)) {
+                completeSession()
+                return
+            }
+            startPhase(next)
         }
 
         // Send continuous haptic parameter updates if finger is holding the screen
@@ -458,19 +538,6 @@ struct GuidedBreathingView: View {
         }
     }
 
-    private func advancePhase() {
-        var next = currentPhase
-        repeat {
-            switch next {
-            case .inhale: next = .holdIn
-            case .holdIn: next = .exhale
-            case .exhale: next = .holdOut
-            case .holdOut: next = .inhale
-            }
-        } while activePattern.duration(for: next) <= 0
-        startPhase(next)
-    }
-
     private func selectPattern(_ pattern: BreathingPattern) {
         appState.preferences.selectedBreathingPattern = pattern
         var transaction = Transaction()
@@ -480,8 +547,14 @@ struct GuidedBreathingView: View {
         }
         Task { @MainActor in
             guard !isSessionFinished else { return }
-            startPhase(firstActivePhase(for: pattern))
+            startPhase(pattern.firstPhase)
         }
+    }
+
+    private func selectLength(_ minutes: Int) {
+        guard minutes != appState.preferences.breathingSessionMinutes else { return }
+        appState.preferences.breathingSessionMinutes = minutes
+        restartSession()
     }
 
     private func announcePhase(_ phase: BreathingPhase) {
@@ -499,6 +572,7 @@ struct GuidedBreathingView: View {
     private func pauseSession() {
         isTouchingCanvas = false
         hapticPlayer.stopBreathingSession()
+        keepScreenAwake(false)
         let segmentDuration = sessionClock.pause()
         if segmentDuration > 5 {
             HealthKitManager.shared.saveMindfulSession(duration: segmentDuration, preferences: appState.preferences)
@@ -508,7 +582,8 @@ struct GuidedBreathingView: View {
     private func resumeSession() {
         guard !isSessionFinished, !sessionClock.isRunning else { return }
         sessionClock.resume()
-        startPhase(firstActivePhase(for: activePattern))
+        keepScreenAwake(sessionLength.isTimed)
+        startPhase(activePattern.firstPhase)
     }
 
     private func finishSessionAndDismiss() {

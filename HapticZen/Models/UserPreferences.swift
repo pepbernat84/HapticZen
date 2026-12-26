@@ -23,6 +23,9 @@ class UserPreferences: ObservableObject {
         static let preferredVisualStyle = "preferredVisualStyle"
         static let hasSeenOnboarding = "hasSeenOnboarding"
         static let selectedBreathingPattern = "selectedBreathingPattern"
+        static let breathingSessionMinutes = "breathingSessionMinutes"
+        static let isReminderEnabled = "isReminderEnabled"
+        static let reminderMinuteOfDay = "reminderMinuteOfDay"
     }
 
     private let defaults: UserDefaults
@@ -93,6 +96,20 @@ class UserPreferences: ObservableObject {
         didSet { defaults.set(selectedBreathingPatternString, forKey: Keys.selectedBreathingPattern) }
     }
 
+    /// Length of guided breathing sessions in minutes (`0` means no limit).
+    @Published var breathingSessionMinutes: Int {
+        didSet { defaults.set(breathingSessionMinutes, forKey: Keys.breathingSessionMinutes) }
+    }
+
+    @Published var isReminderEnabled: Bool {
+        didSet { defaults.set(isReminderEnabled, forKey: Keys.isReminderEnabled) }
+    }
+
+    /// Time of the daily reminder, in minutes since midnight (default: 20:00).
+    @Published var reminderMinuteOfDay: Int {
+        didSet { defaults.set(reminderMinuteOfDay, forKey: Keys.reminderMinuteOfDay) }
+    }
+
     /// Session-only sleep timer duration in minutes (`0` means disabled).
     @Published var sleepTimerMinutes: Int = 0 {
         didSet {
@@ -151,6 +168,12 @@ class UserPreferences: ObservableObject {
             ? defaults.bool(forKey: Keys.hasSeenOnboarding)
             : false
         self.selectedBreathingPatternString = defaults.string(forKey: Keys.selectedBreathingPattern) ?? BreathingPattern.paced.rawValue
+
+        let rawLength = defaults.integer(forKey: Keys.breathingSessionMinutes)
+        self.breathingSessionMinutes = BreathingSessionLength.options.contains(rawLength) ? rawLength : 0
+        self.isReminderEnabled = defaults.bool(forKey: Keys.isReminderEnabled)
+        let rawReminder = defaults.object(forKey: Keys.reminderMinuteOfDay) as? Int ?? 20 * 60
+        self.reminderMinuteOfDay = max(0, min(24 * 60 - 1, rawReminder))
     }
 
     var selectedBreathingPattern: BreathingPattern {

@@ -16,6 +16,7 @@
 		ED68FBB70ED5E2CB02BF26E8 /* HapticPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F967B1727DE2847DA9E591B /* HapticPlayer.swift */; };
 		4608E5556AB18B4CFFBFED14 /* HapticTextureMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCEB2769825B10584847DDFB /* HapticTextureMapper.swift */; };
 		796CAC23AE5067FFB17ADFFC /* HealthKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DFCC92F0234188690F99F6F /* HealthKitManager.swift */; };
+		5F9D800F16BFA653AA1461E2 /* MindfulHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F18489DE1A510EED27096477 /* MindfulHistory.swift */; };
 		2DE9F80C345C3F1B9A2E00A8 /* SharedDataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65689FD7E1EC6AB17D261674 /* SharedDataManager.swift */; };
 		82B5FDE7371AB76AE8C3041B /* ProductIDs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8645A99D1D6EA978A237B462 /* ProductIDs.swift */; };
 		08D5081789E031AE68CFFEDE /* StoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4C48ECDEFD45D8E973AC4D0 /* StoreManager.swift */; };
@@ -53,6 +54,7 @@
 		B4FA3ACEB5F4F8281717ACC6 /* ZenFuturisticComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC651A8093E32783B89FB116 /* ZenFuturisticComponents.swift */; };
 		57C40B6FBB1214C775754735 /* MenuOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8702E857910FF45F4E586673 /* MenuOverlayView.swift */; };
 		B671E551E014DEAB7FBD5DA8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1DFAB1995F1FCEDEB8E91D /* SettingsView.swift */; };
+		4E299EC878CC0EC637A3116B /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C70F9832FC85BA6F165B426 /* StatsView.swift */; };
 		2FF44A574D715E8FD8E4C9C2 /* StoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CFFD822FD4C357699003D94 /* StoreView.swift */; };
 		06526C00D14EFAE40969BE06 /* TexturePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1586F4C2E1EE9FC784E732FB /* TexturePickerView.swift */; };
 		3A725E846DD76CD4E14C0721 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21D1C6AE6F1447BD61E424A8 /* OnboardingView.swift */; };
@@ -62,6 +64,7 @@
 		DAFE439525A76EF5835F8495 /* CanvasViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99C9490C34FEA28E9456CD27 /* CanvasViewModelTests.swift */; };
 		CF8F029A930AD9DB4822AEFE /* HapticTextureMapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02F3C39AEE005DB343CC8C87 /* HapticTextureMapperTests.swift */; };
 		2329E1167274EE918473BAA7 /* HapticZen.storekit in Resources */ = {isa = PBXBuildFile; fileRef = CD4B2610A016ABB36BB5912F /* HapticZen.storekit */; };
+		CC15E1720C561B583441C072 /* MindfulHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F93A6AE094FE0983886D054 /* MindfulHistoryTests.swift */; };
 		D17AA39847782C2A38A0A98F /* SharedDataManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCB391BFDFC98B48AF8191CC /* SharedDataManagerTests.swift */; };
 		638204E3BD76D9B676F5D90D /* UserPreferencesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B3AB34B35959D54AE1AED9C /* UserPreferencesTests.swift */; };
 		558DCDA642C18C70C5D6DBD9 /* HapticZenWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88D39D9F7ACA3C9719C19BE5 /* HapticZenWidget.swift */; };
@@ -112,6 +115,7 @@
 		8F967B1727DE2847DA9E591B /* HapticPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HapticPlayer.swift"; sourceTree = "<group>"; };
 		BCEB2769825B10584847DDFB /* HapticTextureMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HapticTextureMapper.swift"; sourceTree = "<group>"; };
 		3DFCC92F0234188690F99F6F /* HealthKitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager.swift"; sourceTree = "<group>"; };
+		F18489DE1A510EED27096477 /* MindfulHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MindfulHistory.swift"; sourceTree = "<group>"; };
 		65689FD7E1EC6AB17D261674 /* SharedDataManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SharedDataManager.swift"; sourceTree = "<group>"; };
 		8645A99D1D6EA978A237B462 /* ProductIDs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProductIDs.swift"; sourceTree = "<group>"; };
 		C4C48ECDEFD45D8E973AC4D0 /* StoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreManager.swift"; sourceTree = "<group>"; };
@@ -150,6 +154,7 @@
 		FC651A8093E32783B89FB116 /* ZenFuturisticComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ZenFuturisticComponents.swift"; sourceTree = "<group>"; };
 		8702E857910FF45F4E586673 /* MenuOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MenuOverlayView.swift"; sourceTree = "<group>"; };
 		CA1DFAB1995F1FCEDEB8E91D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>"; };
+		2C70F9832FC85BA6F165B426 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StatsView.swift"; sourceTree = "<group>"; };
 		8CFFD822FD4C357699003D94 /* StoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreView.swift"; sourceTree = "<group>"; };
 		1586F4C2E1EE9FC784E732FB /* TexturePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TexturePickerView.swift"; sourceTree = "<group>"; };
 		21D1C6AE6F1447BD61E424A8 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OnboardingView.swift"; sourceTree = "<group>"; };
@@ -159,6 +164,7 @@
 		99C9490C34FEA28E9456CD27 /* CanvasViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CanvasViewModelTests.swift"; sourceTree = "<group>"; };
 		02F3C39AEE005DB343CC8C87 /* HapticTextureMapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HapticTextureMapperTests.swift"; sourceTree = "<group>"; };
 		CD4B2610A016ABB36BB5912F /* HapticZen.storekit */ = {isa = PBXFileReference; lastKnownFileType = file.storekit; path = "HapticZen.storekit"; sourceTree = "<group>"; };
+		3F93A6AE094FE0983886D054 /* MindfulHistoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MindfulHistoryTests.swift"; sourceTree = "<group>"; };
 		DCB391BFDFC98B48AF8191CC /* SharedDataManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SharedDataManagerTests.swift"; sourceTree = "<group>"; };
 		2B3AB34B35959D54AE1AED9C /* UserPreferencesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UserPreferencesTests.swift"; sourceTree = "<group>"; };
 		1FA79CA3CAB1004553161106 /* HapticZenWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "HapticZenWidget.entitlements"; sourceTree = "<group>"; };
@@ -245,6 +251,7 @@
 				99C9490C34FEA28E9456CD27,
 				02F3C39AEE005DB343CC8C87,
 				CD4B2610A016ABB36BB5912F,
+				3F93A6AE094FE0983886D054,
 				DCB391BFDFC98B48AF8191CC,
 				2B3AB34B35959D54AE1AED9C,
 			);
@@ -318,6 +325,7 @@
 		2034470D0F1398562E61EB3F /* Storage */ = {
 			isa = PBXGroup;
 			children = (
+				F18489DE1A510EED27096477,
 				65689FD7E1EC6AB17D261674,
 			);
 			name = "Storage";
@@ -457,6 +465,7 @@
 			children = (
 				8702E857910FF45F4E586673,
 				CA1DFAB1995F1FCEDEB8E91D,
+				2C70F9832FC85BA6F165B426,
 				8CFFD822FD4C357699003D94,
 				1586F4C2E1EE9FC784E732FB,
 			);
@@ -635,6 +644,7 @@
 				ED68FBB70ED5E2CB02BF26E8 /* HapticPlayer.swift in Sources */,
 				4608E5556AB18B4CFFBFED14 /* HapticTextureMapper.swift in Sources */,
 				796CAC23AE5067FFB17ADFFC /* HealthKitManager.swift in Sources */,
+				5F9D800F16BFA653AA1461E2 /* MindfulHistory.swift in Sources */,
 				2DE9F80C345C3F1B9A2E00A8 /* SharedDataManager.swift in Sources */,
 				82B5FDE7371AB76AE8C3041B /* ProductIDs.swift in Sources */,
 				08D5081789E031AE68CFFEDE /* StoreManager.swift in Sources */,
@@ -654,6 +664,7 @@
 				B4FA3ACEB5F4F8281717ACC6 /* ZenFuturisticComponents.swift in Sources */,
 				57C40B6FBB1214C775754735 /* MenuOverlayView.swift in Sources */,
 				B671E551E014DEAB7FBD5DA8 /* SettingsView.swift in Sources */,
+				4E299EC878CC0EC637A3116B /* StatsView.swift in Sources */,
 				2FF44A574D715E8FD8E4C9C2 /* StoreView.swift in Sources */,
 				06526C00D14EFAE40969BE06 /* TexturePickerView.swift in Sources */,
 				3A725E846DD76CD4E14C0721 /* OnboardingView.swift in Sources */,
@@ -669,6 +680,7 @@
 				EF386DF5312DB755C7186EE2 /* BreathingPatternTests.swift in Sources */,
 				DAFE439525A76EF5835F8495 /* CanvasViewModelTests.swift in Sources */,
 				CF8F029A930AD9DB4822AEFE /* HapticTextureMapperTests.swift in Sources */,
+				CC15E1720C561B583441C072 /* MindfulHistoryTests.swift in Sources */,
 				D17AA39847782C2A38A0A98F /* SharedDataManagerTests.swift in Sources */,
 				638204E3BD76D9B676F5D90D /* UserPreferencesTests.swift in Sources */,
 			);

@@ -195,6 +195,32 @@ struct SettingsView: View {
 
                         Divider().background(Color.white.opacity(0.08))
 
+                        NavigationLink {
+                            StatsView()
+                        } label: {
+                            HStack(spacing: 10) {
+                                ZenIconOrb(
+                                    systemName: "chart.bar.fill",
+                                    primaryColor: .zenGlow,
+                                    secondaryColor: .zenAuroraTeal,
+                                    size: 32,
+                                    iconFont: .system(size: 14, weight: .semibold),
+                                    isCircular: true
+                                )
+                                Text("stats.title")
+                                    .font(.system(.subheadline, design: .rounded, weight: .medium))
+                                    .foregroundColor(.white)
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundColor(.zenTextSecondary)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+
+                        Divider().background(Color.white.opacity(0.08))
+
                         Toggle(isOn: $appState.preferences.isHealthKitTrackingEnabled) {
                             HStack(spacing: 10) {
                                 ZenIconOrb(

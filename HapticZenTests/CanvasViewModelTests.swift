@@ -48,4 +48,23 @@ final class CanvasViewModelTests: XCTestCase {
         XCTAssertEqual(particle.position, CGPoint(x: 10, y: 20))
         XCTAssertEqual(particle.size, 6.0)
     }
+
+    @MainActor
+    func testRestingFingerDropsVelocityToZero() async throws {
+        let viewModel = CanvasViewModel()
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "CanvasViewModelTests.\(UUID().uuidString)"))
+        let preferences = UserPreferences(defaults: defaults)
+        preferences.isAudioEnabled = false
+        let size = CGSize(width: 400, height: 800)
+
+        viewModel.handleDrag(to: CGPoint(x: 0, y: 0), canvasSize: size, texture: .kineticSand, preferences: preferences)
+        try await Task.sleep(nanoseconds: 20_000_000)
+        viewModel.handleDrag(to: CGPoint(x: 100, y: 0), canvasSize: size, texture: .kineticSand, preferences: preferences)
+        XCTAssertGreaterThan(viewModel.dragState.velocity, 0)
+
+        try await Task.sleep(nanoseconds: 400_000_000)
+        XCTAssertEqual(viewModel.dragState.velocity, 0)
+        XCTAssertTrue(viewModel.dragState.isDragging)
+        viewModel.onDragEnded(texture: .kineticSand)
+    }
 }

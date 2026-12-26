@@ -2469,6 +2469,50 @@
           }
         }
       }
+    },
+    "settings.wellness.healthkit.denied.title": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sense accés a Salut"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Access to Health"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin acceso a Salud"
+          }
+        }
+      }
+    },
+    "settings.wellness.healthkit.denied.message": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per desar els minuts de mindfulness, permet l'accés de Haptic Zen a l'app Salut, a l'apartat de privacitat del teu perfil."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To save mindful minutes, allow access for Haptic Zen in the Health app, under Privacy in your profile."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para guardar los minutos de mindfulness, permite el acceso de Haptic Zen en la app Salud, en el apartado de privacidad de tu perfil."
+          }
+        }
+      }
     }
   },
   "version": "1.1"

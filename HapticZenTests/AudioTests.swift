@@ -193,4 +193,28 @@ final class AudioTests: XCTestCase {
         engine.stop()
         withExtendedLifetime(preferences) {}
     }
+
+    @MainActor
+    func testZeroVolumeIsSilent() {
+        for velocity in [Float(0), 0.5, 1] {
+            XCTAssertEqual(AudioPlayer.textureVolume(normalizedVelocity: velocity, masterVolume: 0), 0)
+        }
+        XCTAssertEqual(AudioPlayer.textureVolume(normalizedVelocity: 1, masterVolume: 1), 1, accuracy: 0.001)
+    }
+
+    @MainActor
+    func testSoundscapesLoopWithoutClick() throws {
+        let player = AudioPlayer()
+        for soundscape in Soundscape.allSoundscapes where soundscape != .none {
+            let buffer = try XCTUnwrap(player.getAmbientBuffer(for: soundscape))
+            let samples = try XCTUnwrap(buffer.floatChannelData)[0]
+            let count = Int(buffer.frameLength)
+            var largestStep: Float = 0
+            for i in 1..<count {
+                largestStep = max(largestStep, abs(samples[i] - samples[i - 1]))
+            }
+            // Jumping from the last sample back to the first must look like any other step
+            XCTAssertLessThanOrEqual(abs(samples[0] - samples[count - 1]), largestStep * 1.1, soundscape.id)
+        }
+    }
 }

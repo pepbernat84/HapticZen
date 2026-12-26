@@ -56,6 +56,8 @@ class HealthKitManager: ObservableObject {
         isAuthorized = (status == .sharingAuthorized)
     }
 
+    /// Calls back with whether the app can actually save. HealthKit's own `success` only means the
+    /// request was processed, and is true even when the user denies access.
     func requestAuthorization(completion: @escaping (Bool) -> Void) {
         guard isHealthDataAvailable,
               let mindfulType = HKObjectType.categoryType(forIdentifier: .mindfulSession) else {
@@ -65,13 +67,13 @@ class HealthKitManager: ObservableObject {
 
         let typesToWrite: Set<HKSampleType> = [mindfulType]
 
-        healthStore.requestAuthorization(toShare: typesToWrite, read: nil) { [weak self] success, error in
+        healthStore.requestAuthorization(toShare: typesToWrite, read: nil) { [weak self] _, error in
             Task { @MainActor in
                 if let error = error {
                     print("HealthKit authorization error: \(error.localizedDescription)")
                 }
                 self?.checkAuthorizationStatus()
-                completion(success && error == nil)
+                completion(self?.isAuthorized ?? false)
             }
         }
     }

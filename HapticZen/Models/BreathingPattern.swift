@@ -102,6 +102,20 @@ enum BreathingPattern: String, CaseIterable, Identifiable, Codable {
         }
     }
 
+    /// First phase of every cycle.
+    var firstPhase: BreathingPhase {
+        BreathingPhase.allCases.first { duration(for: $0) > 0 } ?? .inhale
+    }
+
+    /// Phase that follows `phase`, skipping those this pattern doesn't use.
+    func nextPhase(after phase: BreathingPhase) -> BreathingPhase {
+        let phases = BreathingPhase.allCases
+        let start = phases.firstIndex(of: phase) ?? 0
+        return (1...phases.count)
+            .map { phases[(start + $0) % phases.count] }
+            .first { duration(for: $0) > 0 } ?? firstPhase
+    }
+
     /// Total cycle duration in seconds.
     var totalCycleDuration: TimeInterval {
         BreathingPhase.allCases.reduce(0) { $0 + duration(for: $1) }

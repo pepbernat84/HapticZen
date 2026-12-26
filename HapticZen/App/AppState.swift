@@ -18,6 +18,8 @@ class AppState: ObservableObject {
     @Published var isMenuPresented: Bool = false
     @Published var isStorePresented: Bool = false
     @Published var selectedMenuTab: MenuTab = .textures
+    /// Changes when a new breathing session is requested, so one already on screen starts over.
+    @Published private(set) var breathingRequestID = UUID()
     
     private var cancellables = Set<AnyCancellable>()
 
@@ -98,6 +100,17 @@ class AppState: ObservableObject {
         if !isUnlocked(texture: preferences.selectedTexture) {
             preferences.selectedTexture = .bubbleWrap
         }
+    }
+
+    /// Opens guided breathing and starts a new session. `minutes` is nil to keep the last length used.
+    func startBreathing(minutes: Int?) {
+        if let minutes, BreathingSessionLength.options.contains(minutes) {
+            preferences.breathingSessionMinutes = minutes
+        }
+        isStorePresented = false
+        selectedMenuTab = .breathing
+        isMenuPresented = true
+        breathingRequestID = UUID()
     }
 
     /// Handles incoming deep links (e.g. from Home or Lock Screen widgets).

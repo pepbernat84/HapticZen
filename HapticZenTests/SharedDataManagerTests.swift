@@ -9,7 +9,8 @@ final class SharedDataManagerTests: XCTestCase {
         "selectedBreathingPattern",
         "selectedTextureID",
         "currentStreakDays",
-        "lastStreakDate"
+        "lastStreakDate",
+        "mindfulHistory"
     ]
 
     override func setUp() {

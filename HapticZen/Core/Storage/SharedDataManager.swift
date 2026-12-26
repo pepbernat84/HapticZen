@@ -18,6 +18,7 @@ public struct SharedDataManager {
         static let lastSavedDate = "lastSavedDate"
         static let currentStreakDays = "currentStreakDays"
         static let lastStreakDate = "lastStreakDate"
+        static let mindfulHistory = "mindfulHistory"
     }
 
     /// Records a completed mindful session and triggers a timeline reload on all active widgets.
@@ -30,9 +31,37 @@ public struct SharedDataManager {
 
         if seconds > 0 {
             updateStreak(for: now)
+            var history = storedHistory
+            history.add(seconds, on: now)
+            storedHistory = history
         }
 
         reloadWidgets()
+    }
+
+    /// Returns the per-day history, including today's progress.
+    static func getHistory(for date: Date = Date()) -> MindfulHistory {
+        checkAndResetDailyIfNewDay(referenceDate: date)
+        return storedHistory
+    }
+
+    private static var storedHistory: MindfulHistory {
+        get {
+            MindfulHistory(secondsByDay: sharedDefaults.dictionary(forKey: Keys.mindfulHistory) as? [String: Double] ?? [:])
+        }
+        set {
+            sharedDefaults.set(newValue.secondsByDay, forKey: Keys.mindfulHistory)
+        }
+    }
+
+    /// Copies the running daily counter into the history before it can be reset.
+    /// This also keeps the day in progress when updating from a version without history.
+    private static func archiveDailyCounter(on date: Date) {
+        let seconds = sharedDefaults.double(forKey: Keys.dailyMindfulSeconds)
+        var history = storedHistory
+        guard seconds > history.seconds(on: date) else { return }
+        history.ensureAtLeast(seconds, on: date)
+        storedHistory = history
     }
 
     private static func updateStreak(for date: Date) {
@@ -126,6 +155,7 @@ public struct SharedDataManager {
         let lastTimestamp = sharedDefaults.double(forKey: Keys.lastSavedDate)
         guard lastTimestamp > 0 else { return false }
         let lastDate = Date(timeIntervalSince1970: lastTimestamp)
+        archiveDailyCounter(on: lastDate)
         if !Calendar.current.isDate(lastDate, inSameDayAs: referenceDate) {
             sharedDefaults.set(0.0, forKey: Keys.dailyMindfulSeconds)
             sharedDefaults.set(referenceDate.timeIntervalSince1970, forKey: Keys.lastSavedDate)

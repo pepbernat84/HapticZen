@@ -6,6 +6,11 @@ struct GuidedBreathingView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// Full size of the orb and its rings; they shrink together when there is less room.
+    private static let orbSize: CGFloat = 320
+    /// Below this height (menu at half screen) the footer is hidden to leave room for the orb.
+    private static let compactHeight: CGFloat = 420
+
     var showCloseButton: Bool = true
 
     @State private var currentPhase: BreathingPhase = .inhale
@@ -15,12 +20,26 @@ struct GuidedBreathingView: View {
     @State private var phaseStartTime: Date = Date()
     @State private var displayedMindfulSeconds: Int = 0
     @State private var isSessionFinished: Bool = false
+    /// Identifies the running session; a new value restarts the phase loop.
+    @State private var sessionID = UUID()
+    /// Length of the timed session that has just ended, while its summary is on screen.
+    @State private var completedSeconds: TimeInterval?
 
     // @State keeps one player across re-renders: the gesture and the phase loop must drive the same instance
     @State private var hapticPlayer = BreathingHapticPlayer()
 
     private var activePattern: BreathingPattern {
         appState.preferences.selectedBreathingPattern
+    }
+
+    private var sessionLength: BreathingSessionLength {
+        BreathingSessionLength(minutes: appState.preferences.breathingSessionMinutes)
+    }
+
+    /// Time left in a timed session, or time breathed so far in one without limit.
+    private var displayedTime: String {
+        let elapsed = TimeInterval(displayedMindfulSeconds)
+        return formatMindfulTime(sessionLength.isTimed ? sessionLength.remaining(elapsed: elapsed) : elapsed)
     }
 
     private var phasePrimaryColor: Color {
@@ -82,6 +101,57 @@ struct GuidedBreathingView: View {
     }
 
     var body: some View {
+        // Reading the height also keeps this view inside its space, so it can't push the menu tabs off screen
+        GeometryReader { proxy in
+            if let completedSeconds {
+                BreathingSummaryView(
+                    sessionSeconds: completedSeconds,
+                    isCompact: proxy.size.height < Self.compactHeight,
+                    onRepeat: startSession,
+                    onDone: { dismiss() }
+                )
+                .transition(.opacity)
+            } else {
+                content(isCompact: proxy.size.height < Self.compactHeight)
+            }
+        }
+        .task(id: sessionID) {
+            while !Task.isCancelled && !isSessionFinished {
+                try? await Task.sleep(for: .milliseconds(100), tolerance: .milliseconds(20))
+                guard !Task.isCancelled && !isSessionFinished else { break }
+                updateTimerAndPhase()
+            }
+        }
+        .onAppear {
+            startSession()
+            if appState.preferences.isHealthKitTrackingEnabled && !HealthKitManager.shared.isAuthorized {
+                HealthKitManager.shared.requestAuthorization { success in
+                    if !success {
+                        appState.preferences.isHealthKitTrackingEnabled = false
+                    }
+                }
+            }
+        }
+        .onChange(of: reduceMotion) { isReduced in
+            if isReduced {
+                circleScale = 0.75
+            }
+        }
+        .onChange(of: appState.breathingRequestID) { _ in
+            restartSession()
+        }
+        .onDisappear {
+            stopSession()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            pauseSession()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            resumeSession()
+        }
+    }
+
+    private func content(isCompact: Bool) -> some View {
         ZStack {
             if showCloseButton {
                 ZenAuroraBackdrop(
@@ -140,7 +210,7 @@ struct GuidedBreathingView: View {
                             Image(systemName: activePattern.iconName)
                                 .font(.system(.footnote, weight: .semibold))
                                 .foregroundStyle(phaseGradient)
-                            Text(activePattern.displayNameKey)
+                            Text(activePattern.shortNameKey)
                                 .font(.system(.footnote, design: .rounded, weight: .semibold))
                                 .foregroundColor(.white)
                                 .lineLimit(1)
@@ -164,30 +234,55 @@ struct GuidedBreathingView: View {
 
                     Spacer()
 
-                    HStack(spacing: 6) {
-                        Circle()
-                            .fill(phasePrimaryColor)
-                            .frame(width: 6, height: 6)
-                            .shadow(color: phasePrimaryColor, radius: 5)
-                        Image(systemName: "heart.text.square.fill")
-                            .foregroundStyle(phaseGradient)
-                        Text(formatMindfulTime(TimeInterval(displayedMindfulSeconds)))
-                            .font(.system(.callout, design: .monospaced, weight: .bold))
-                            .foregroundColor(.white)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                    // Session length, with the time left or breathed so far
+                    Menu {
+                        ForEach(BreathingSessionLength.options, id: \.self) { minutes in
+                            Button {
+                                selectLength(minutes)
+                            } label: {
+                                HStack {
+                                    if minutes == 0 {
+                                        Text("breathing.length.free")
+                                    } else {
+                                        Text("stats.minutes \(minutes)")
+                                    }
+                                    if sessionLength.minutes == minutes {
+                                        Image(systemName: "checkmark")
+                                    }
+                                }
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(phasePrimaryColor)
+                                .frame(width: 6, height: 6)
+                                .shadow(color: phasePrimaryColor, radius: 5)
+                            Image(systemName: sessionLength.isTimed ? "timer" : "infinity")
+                                .foregroundStyle(phaseGradient)
+                            Text(displayedTime)
+                                .font(.system(.callout, design: .monospaced, weight: .bold))
+                                .foregroundColor(.white)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.system(.caption2, weight: .bold))
+                                .foregroundColor(.zenTextSecondary)
+                        }
+                        .padding(.horizontal, 13)
+                        .padding(.vertical, 8)
+                        .background(
+                            Capsule()
+                                .fill(.ultraThinMaterial)
+                                .overlay(Capsule().fill(Color.zenCardBackground.opacity(0.85)))
+                        )
+                        .overlay(
+                            Capsule()
+                                .strokeBorder(LinearGradient.zenGlassBorder(accent: phasePrimaryColor), lineWidth: 1)
+                        )
                     }
-                    .padding(.horizontal, 13)
-                    .padding(.vertical, 8)
-                    .background(
-                        Capsule()
-                            .fill(.ultraThinMaterial)
-                            .overlay(Capsule().fill(Color.zenCardBackground.opacity(0.85)))
-                    )
-                    .overlay(
-                        Capsule()
-                            .strokeBorder(LinearGradient.zenGlassBorder(accent: phasePrimaryColor), lineWidth: 1)
-                    )
+                    .accessibilityLabel(Text("breathing.length.title"))
+                    .accessibilityValue(Text(displayedTime))
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 14)
@@ -196,92 +291,99 @@ struct GuidedBreathingView: View {
 
                 // Holographic Resonance Orb & touch target
                 VStack(spacing: 4) {
-                    ZStack {
-                        // Outer precision orbital telemetry ring
-                        Circle()
-                            .stroke(
-                                phaseGradient.opacity(isTouchingCanvas ? 0.55 : 0.25),
-                                style: StrokeStyle(lineWidth: 1.2, dash: [4, 7])
-                            )
-                            .frame(width: 286, height: 286)
-                            .scaleEffect(0.72 + circleScale * 0.36)
-
-                        // Harmonic ripple rings
-                        ForEach(0..<3, id: \.self) { i in
-                            Circle()
-                                .stroke(
-                                    LinearGradient(
-                                        colors: [
-                                            phasePrimaryColor.opacity(isTouchingCanvas ? 0.34 - Double(i) * 0.08 : 0.14 - Double(i) * 0.03),
-                                            phaseSecondaryColor.opacity(0.06)
-                                        ],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    ),
-                                    lineWidth: 1.5
-                                )
-                                .frame(width: 196 + CGFloat(i * 42), height: 196 + CGFloat(i * 42))
-                                .scaleEffect(circleScale * (1.0 + CGFloat(i) * 0.09))
-                        }
-
-                        // Translucent glass outer shell + plasma core
+                    GeometryReader { area in
                         ZStack {
-                            Circle()
-                                .fill(
-                                    RadialGradient(
-                                        colors: [
-                                            phasePrimaryColor.opacity(0.92),
-                                            phaseSecondaryColor.opacity(0.60),
-                                            phasePrimaryColor.opacity(0.24)
-                                        ],
-                                        center: .center,
-                                        startRadius: 8,
-                                        endRadius: 112
+                            ZStack {
+                                // Outer precision orbital telemetry ring
+                                Circle()
+                                    .stroke(
+                                        phaseGradient.opacity(isTouchingCanvas ? 0.55 : 0.25),
+                                        style: StrokeStyle(lineWidth: 1.2, dash: [4, 7])
                                     )
-                                )
+                                    .frame(width: 286, height: 286)
+                                    .scaleEffect(0.72 + circleScale * 0.36)
 
-                            // Specular crescent reflection
-                            Circle()
-                                .fill(
-                                    LinearGradient(
-                                        colors: [
-                                            Color.white.opacity(0.32),
-                                            Color.clear
-                                        ],
-                                        startPoint: .topLeading,
-                                        endPoint: .center
-                                    )
-                                )
+                                // Harmonic ripple rings
+                                ForEach(0..<3, id: \.self) { i in
+                                    Circle()
+                                        .stroke(
+                                            LinearGradient(
+                                                colors: [
+                                                    phasePrimaryColor.opacity(isTouchingCanvas ? 0.34 - Double(i) * 0.08 : 0.14 - Double(i) * 0.03),
+                                                    phaseSecondaryColor.opacity(0.06)
+                                                ],
+                                                startPoint: .topLeading,
+                                                endPoint: .bottomTrailing
+                                            ),
+                                            lineWidth: 1.5
+                                        )
+                                        .frame(width: 196 + CGFloat(i * 42), height: 196 + CGFloat(i * 42))
+                                        .scaleEffect(circleScale * (1.0 + CGFloat(i) * 0.09))
+                                }
 
-                            Circle()
-                                .strokeBorder(
-                                    LinearGradient(
-                                        colors: [
-                                            Color.white.opacity(0.65),
-                                            phasePrimaryColor.opacity(0.6),
-                                            phaseSecondaryColor.opacity(0.25)
-                                        ],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    ),
-                                    lineWidth: 1.8
-                                )
+                                // Translucent glass outer shell + plasma core
+                                ZStack {
+                                    Circle()
+                                        .fill(
+                                            RadialGradient(
+                                                colors: [
+                                                    phasePrimaryColor.opacity(0.92),
+                                                    phaseSecondaryColor.opacity(0.60),
+                                                    phasePrimaryColor.opacity(0.24)
+                                                ],
+                                                center: .center,
+                                                startRadius: 8,
+                                                endRadius: 112
+                                            )
+                                        )
+
+                                    // Specular crescent reflection
+                                    Circle()
+                                        .fill(
+                                            LinearGradient(
+                                                colors: [
+                                                    Color.white.opacity(0.32),
+                                                    Color.clear
+                                                ],
+                                                startPoint: .topLeading,
+                                                endPoint: .center
+                                            )
+                                        )
+
+                                    Circle()
+                                        .strokeBorder(
+                                            LinearGradient(
+                                                colors: [
+                                                    Color.white.opacity(0.65),
+                                                    phasePrimaryColor.opacity(0.6),
+                                                    phaseSecondaryColor.opacity(0.25)
+                                                ],
+                                                startPoint: .topLeading,
+                                                endPoint: .bottomTrailing
+                                            ),
+                                            lineWidth: 1.8
+                                        )
+                                }
+                                .frame(width: 186, height: 186)
+                                .scaleEffect(circleScale)
+                                .opacity(reduceMotion ? reduceMotionOpacity : 1.0)
+                                .animation(reduceMotion ? .easeInOut(duration: 0.35) : nil, value: currentPhase)
+                                .shadow(color: phasePrimaryColor.opacity(isTouchingCanvas ? 0.80 : 0.50), radius: isTouchingCanvas ? 36 : 18)
+                            }
+                            .frame(width: Self.orbSize, height: Self.orbSize)
+                            .background(phaseNebula)
+                            .scaleEffect(min(1, min(area.size.width, area.size.height) / Self.orbSize))
+
+                            Text(LocalizedStringKey(currentPhase.rawValue))
+                                .font(.system(.title2, design: .rounded, weight: .bold))
+                                .foregroundColor(.white)
+                                .multilineTextAlignment(.center)
+                                .minimumScaleFactor(0.75)
+                                .shadow(color: Color.black.opacity(0.45), radius: 6, x: 0, y: 2)
                         }
-                        .frame(width: 186, height: 186)
-                        .scaleEffect(circleScale)
-                        .opacity(reduceMotion ? reduceMotionOpacity : 1.0)
-                        .animation(reduceMotion ? .easeInOut(duration: 0.35) : nil, value: currentPhase)
-                        .shadow(color: phasePrimaryColor.opacity(isTouchingCanvas ? 0.80 : 0.50), radius: isTouchingCanvas ? 36 : 18)
-
-                        Text(LocalizedStringKey(currentPhase.rawValue))
-                            .font(.system(.title2, design: .rounded, weight: .bold))
-                            .foregroundColor(.white)
-                            .multilineTextAlignment(.center)
-                            .minimumScaleFactor(0.75)
-                            .shadow(color: Color.black.opacity(0.45), radius: 6, x: 0, y: 2)
+                        .frame(width: area.size.width, height: area.size.height)
                     }
-                    .frame(width: 320, height: 320)
-                    .background(phaseNebula)
+                    .frame(minHeight: 120, maxHeight: Self.orbSize)
 
                     // Below the orb: it shrinks to 40% while exhaling, so a full sentence never fits inside
                     Text(isTouchingCanvas ? "breathing.touching" : "breathing.instruction")
@@ -292,6 +394,7 @@ struct GuidedBreathingView: View {
                         .minimumScaleFactor(0.8)
                         .shadow(color: Color.black.opacity(0.35), radius: 4, x: 0, y: 1)
                 }
+                .layoutPriority(1) // Takes its room before the spacers do
                 .zIndex(-1) // Keeps the nebula behind the header and footer
                 .contentShape(Rectangle())
                 .gesture(
@@ -311,80 +414,74 @@ struct GuidedBreathingView: View {
                 Spacer()
 
                 // Bottom frosted telemetry & instruction pill
-                VStack(spacing: 6) {
-                    Text(activePattern.descriptionKey)
-                        .font(.system(.footnote, design: .rounded, weight: .semibold))
-                        .foregroundStyle(phaseGradient)
-                        .multilineTextAlignment(.center)
+                if !isCompact {
+                    VStack(spacing: 6) {
+                        Text(activePattern.descriptionKey)
+                            .font(.system(.footnote, design: .rounded, weight: .semibold))
+                            .foregroundStyle(phaseGradient)
+                            .multilineTextAlignment(.center)
 
-                    Text("breathing.footer")
-                        .font(.system(.caption, design: .rounded, weight: .regular))
-                        .foregroundColor(.zenTextSecondary)
-                        .multilineTextAlignment(.center)
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 14)
-                .background(
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .fill(.ultraThinMaterial)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                .fill(Color.zenCardBackground.opacity(0.78))
-                        )
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .strokeBorder(LinearGradient.zenGlassBorder(accent: phasePrimaryColor), lineWidth: 1)
-                )
-                .padding(.horizontal, 24)
-                .padding(.bottom, 22)
-            }
-        }
-        .task {
-            while !Task.isCancelled && !isSessionFinished {
-                try? await Task.sleep(for: .milliseconds(100), tolerance: .milliseconds(20))
-                guard !Task.isCancelled && !isSessionFinished else { break }
-                updateTimerAndPhase()
-            }
-        }
-        .onAppear {
-            isSessionFinished = false
-            let now = Date()
-            sessionClock = MindfulSessionClock()
-            sessionClock.resume(at: now)
-            phaseStartTime = now
-            displayedMindfulSeconds = 0
-            circleScale = reduceMotion ? 0.75 : 0.4
-            startPhase(firstActivePhase(for: activePattern))
-            if appState.preferences.isHealthKitTrackingEnabled && !HealthKitManager.shared.isAuthorized {
-                HealthKitManager.shared.requestAuthorization { success in
-                    if !success {
-                        appState.preferences.isHealthKitTrackingEnabled = false
+                        Text("breathing.footer")
+                            .font(.system(.caption, design: .rounded, weight: .regular))
+                            .foregroundColor(.zenTextSecondary)
+                            .multilineTextAlignment(.center)
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(.ultraThinMaterial)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                    .fill(Color.zenCardBackground.opacity(0.78))
+                            )
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .strokeBorder(LinearGradient.zenGlassBorder(accent: phasePrimaryColor), lineWidth: 1)
+                    )
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 22)
                 }
             }
-        }
-        .onChange(of: reduceMotion) { isReduced in
-            if isReduced {
-                circleScale = 0.75
-            }
-        }
-        .onDisappear {
-            stopSession()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
-            pauseSession()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            resumeSession()
         }
     }
 
-    private func firstActivePhase(for pattern: BreathingPattern) -> BreathingPhase {
-        if pattern.duration(for: .inhale) > 0 {
-            return .inhale
+    private func startSession() {
+        completedSeconds = nil
+        isSessionFinished = false
+        sessionClock = MindfulSessionClock()
+        sessionClock.resume()
+        displayedMindfulSeconds = 0
+        circleScale = reduceMotion ? 0.75 : 0.4
+        sessionID = UUID()
+        keepScreenAwake(sessionLength.isTimed)
+        startPhase(activePattern.firstPhase)
+    }
+
+    /// Saves what has been breathed so far and starts again.
+    private func restartSession() {
+        stopSession()
+        startSession()
+    }
+
+    /// Ends a timed session with a soft tap and shows its summary.
+    private func completeSession() {
+        let seconds = sessionClock.elapsed()
+        stopSession()
+        ReviewPrompt().recordCompletedSession()
+        if appState.preferences.isHapticsEnabled {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
-        return BreathingPhase.allCases.first { pattern.duration(for: $0) > 0 } ?? .inhale
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.8)) {
+            completedSeconds = seconds
+        }
+        UIAccessibility.post(notification: .screenChanged, argument: nil)
+    }
+
+    /// Without this the iPhone would lock halfway through a timed session, since nobody touches the screen.
+    private func keepScreenAwake(_ isAwake: Bool) {
+        UIApplication.shared.isIdleTimerDisabled = isAwake
     }
 
     private func startPhase(_ phase: BreathingPhase) {
@@ -416,7 +513,12 @@ struct GuidedBreathingView: View {
         let duration = max(0.1, activePattern.duration(for: currentPhase))
         let phaseElapsed = now.timeIntervalSince(phaseStartTime)
         if phaseElapsed >= duration {
-            advancePhase()
+            let next = activePattern.nextPhase(after: currentPhase)
+            if next == activePattern.firstPhase, sessionLength.isReached(elapsed: sessionClock.elapsed(at: now)) {
+                completeSession()
+                return
+            }
+            startPhase(next)
         }
 
         // Send continuous haptic parameter updates if finger is holding the screen
@@ -436,19 +538,6 @@ struct GuidedBreathingView: View {
         }
     }
 
-    private func advancePhase() {
-        var next = currentPhase
-        repeat {
-            switch next {
-            case .inhale: next = .holdIn
-            case .holdIn: next = .exhale
-            case .exhale: next = .holdOut
-            case .holdOut: next = .inhale
-            }
-        } while activePattern.duration(for: next) <= 0
-        startPhase(next)
-    }
-
     private func selectPattern(_ pattern: BreathingPattern) {
         appState.preferences.selectedBreathingPattern = pattern
         var transaction = Transaction()
@@ -458,8 +547,14 @@ struct GuidedBreathingView: View {
         }
         Task { @MainActor in
             guard !isSessionFinished else { return }
-            startPhase(firstActivePhase(for: pattern))
+            startPhase(pattern.firstPhase)
         }
+    }
+
+    private func selectLength(_ minutes: Int) {
+        guard minutes != appState.preferences.breathingSessionMinutes else { return }
+        appState.preferences.breathingSessionMinutes = minutes
+        restartSession()
     }
 
     private func announcePhase(_ phase: BreathingPhase) {
@@ -477,6 +572,7 @@ struct GuidedBreathingView: View {
     private func pauseSession() {
         isTouchingCanvas = false
         hapticPlayer.stopBreathingSession()
+        keepScreenAwake(false)
         let segmentDuration = sessionClock.pause()
         if segmentDuration > 5 {
             HealthKitManager.shared.saveMindfulSession(duration: segmentDuration, preferences: appState.preferences)
@@ -486,7 +582,8 @@ struct GuidedBreathingView: View {
     private func resumeSession() {
         guard !isSessionFinished, !sessionClock.isRunning else { return }
         sessionClock.resume()
-        startPhase(firstActivePhase(for: activePattern))
+        keepScreenAwake(sessionLength.isTimed)
+        startPhase(activePattern.firstPhase)
     }
 
     private func finishSessionAndDismiss() {

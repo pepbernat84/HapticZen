@@ -107,4 +107,90 @@ final class AudioTests: XCTestCase {
         XCTAssertEqual(engine.sleepTimerMinutes, 0)
         XCTAssertNil(engine.sleepTimerEndDate)
     }
+
+    func testBundledTextureAudioIsCleanStereo() throws {
+        for texture in HapticTexture.allTextures {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: texture.audioFilename, withExtension: "caf"))
+            let file = try AVAudioFile(forReading: url)
+            XCTAssertEqual(file.fileFormat.channelCount, 2, texture.id)
+            XCTAssertEqual(file.fileFormat.streamDescription.pointee.mBitsPerChannel, 16, texture.id)
+
+            let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)))
+            try file.read(into: buffer)
+            let channels = try XCTUnwrap(buffer.floatChannelData)
+            let frames = Int(buffer.frameLength)
+            XCTAssertGreaterThan(frames, 0, texture.id)
+            // Dual mono: any difference means the header is being misread
+            XCTAssertTrue((0..<frames).allSatisfy { channels[0][$0] == channels[1][$0] }, texture.id)
+        }
+    }
+
+    @MainActor
+    private func startSoundscape() throws -> (AudioEngine, UserPreferences) {
+        let engine = AudioEngine.shared
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "AudioTests.\(UUID().uuidString)"))
+        let preferences = UserPreferences(defaults: defaults)
+        preferences.selectedSoundscape = .tibetanBowls
+        engine.stop()
+        engine.updateSoundscape(soundscape: .tibetanBowls, volume: 0.1, preferences: preferences)
+        try XCTSkipUnless(engine.audioEngine.isRunning, "No audio output available")
+        return (engine, preferences)
+    }
+
+    @MainActor
+    func testSleepTimerSurvivesBackgroundWhileSoundscapePlays() throws {
+        let (engine, preferences) = try startSoundscape()
+        preferences.sleepTimerMinutes = 15
+        engine.setSleepTimer(minutes: 15, preferences: preferences)
+
+        engine.suspendForBackground()
+        XCTAssertTrue(engine.audioEngine.isRunning)
+        XCTAssertEqual(engine.sleepTimerMinutes, 15)
+        XCTAssertNotNil(engine.sleepTimerEndDate)
+
+        engine.stop()
+        XCTAssertFalse(engine.audioEngine.isRunning)
+        XCTAssertEqual(preferences.sleepTimerMinutes, 0)
+    }
+
+    @MainActor
+    func testSleepTimerSurvivesInterruptionBeforeBackground() async throws {
+        let (engine, preferences) = try startSoundscape()
+        engine.setSleepTimer(minutes: 15, preferences: preferences)
+        func post(_ info: [AnyHashable: Any]) async throws {
+            NotificationCenter.default.post(name: AVAudioSession.interruptionNotification, object: nil, userInfo: info)
+            try await Task.sleep(nanoseconds: 200_000_000)
+        }
+
+        try await post([AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue])
+        XCTAssertFalse(engine.audioEngine.isRunning)
+        engine.suspendForBackground()
+        XCTAssertNotNil(engine.sleepTimerEndDate)
+
+        try await post([
+            AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.ended.rawValue,
+            AVAudioSessionInterruptionOptionKey: AVAudioSession.InterruptionOptions.shouldResume.rawValue
+        ])
+        XCTAssertTrue(engine.audioEngine.isRunning)
+        engine.stop()
+        withExtendedLifetime(preferences) {}
+    }
+
+    @MainActor
+    func testBackgroundStopsAudioWithoutSleepTimer() throws {
+        let (engine, preferences) = try startSoundscape()
+        engine.suspendForBackground()
+        XCTAssertFalse(engine.audioEngine.isRunning)
+        withExtendedLifetime(preferences) {}
+    }
+
+    @MainActor
+    func testEngineRestartsAfterSystemStopsIt() throws {
+        let (engine, preferences) = try startSoundscape()
+        engine.audioEngine.stop() // What iOS does on calls and route changes
+        engine.start()
+        XCTAssertTrue(engine.audioEngine.isRunning)
+        engine.stop()
+        withExtendedLifetime(preferences) {}
+    }
 }

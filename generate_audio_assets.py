@@ -1,12 +1,47 @@
+import array
 import os
 import math
 import struct
 import numpy as np
 
+def write_caf_stereo_pcm16(filename, mono_pcm, sample_rate=44100):
+    """
+    Writes 16-bit little-endian mono PCM bytes as a dual-mono stereo CAF file.
+    Stereo is required: the app schedules these buffers on a stereo AVAudioPlayerNode,
+    which raises an exception if the channel counts differ.
+    """
+    mono = array.array('h')
+    mono.frombytes(mono_pcm)
+    stereo = array.array('h', bytes(len(mono_pcm) * 2))
+    stereo[0::2] = mono
+    stereo[1::2] = mono
+    pcm_data = stereo.tobytes()
+
+    # CAFAudioDescription is exactly 32 bytes. Unlike AudioStreamBasicDescription,
+    # it has NO mBytesPerFrame field.
+    desc_chunk_data = struct.pack(
+        '>d4sIIIII',
+        float(sample_rate),
+        b'lpcm',
+        2,  # mFormatFlags: kCAFLinearPCMFormatFlagIsLittleEndian
+        4,  # mBytesPerPacket (2 channels * 2 bytes)
+        1,  # mFramesPerPacket
+        2,  # mChannelsPerFrame
+        16  # mBitsPerChannel
+    )
+    assert len(desc_chunk_data) == 32
+
+    os.makedirs(os.path.dirname(os.path.abspath(filename)), exist_ok=True)
+    with open(filename, 'wb') as f:
+        f.write(b'caff' + struct.pack('>HH', 1, 0))
+        f.write(b'desc' + struct.pack('>q', len(desc_chunk_data)) + desc_chunk_data)
+        # 'data' chunk starts with a 4-byte mEditCount
+        f.write(b'data' + struct.pack('>q', 4 + len(pcm_data)) + struct.pack('>I', 0))
+        f.write(pcm_data)
+
 def generate_caf_linear_pcm(filename, samples, sample_rate=44100):
     """
-    Generates a valid Apple Core Audio Format (CAF) file containing 16-bit little-endian mono PCM data.
-    Vectorized for high performance and zero clipping.
+    Peak-normalizes mono samples and saves them as a 16-bit stereo CAF file.
     """
     samples = np.asarray(samples, dtype=np.float32)
     # Peak normalization to -0.5 dBFS if signal has content
@@ -14,42 +49,10 @@ def generate_caf_linear_pcm(filename, samples, sample_rate=44100):
     if peak > 0:
         target_peak = 10.0 ** (-0.5 / 20.0) # ~0.944
         samples = samples * (target_peak / peak)
-    
+
     # Quantize to 16-bit PCM
     clipped = np.clip(samples * 32767.0, -32768, 32767).astype('<i2')
-    pcm_data = clipped.tobytes()
-    
-    # CAF File structure:
-    # Header: 'caff' (4 bytes), mFileVersion (2 bytes = 1), mFileFlags (2 bytes = 0)
-    # Chunk 'desc': size 32 bytes
-    # Chunk 'data': size 4 + len(pcm_data) bytes (4 bytes mEditCount = 0)
-    caff_header = b'caff' + struct.pack('>HH', 1, 0)
-    
-    # AudioDescription:
-    # mSampleRate (Float64), mFormatID (UInt32 'lpcm'), mFormatFlags (UInt32),
-    # mBytesPerPacket (UInt32=2), mFramesPerPacket (UInt32=1), mBytesPerFrame (UInt32=2),
-    # mChannelsPerFrame (UInt32=1), mBitsPerChannel (UInt32=16)
-    desc_chunk_data = struct.pack(
-        '>d4sIIIIII',
-        float(sample_rate),
-        b'lpcm',
-        6, # kAudioFormatFlagIsSignedInteger (4) | kAudioFormatFlagIsLittleEndian (2)
-        2, # mBytesPerPacket
-        1, # mFramesPerPacket
-        2, # mBytesPerFrame
-        1, # mChannelsPerFrame
-        16 # mBitsPerChannel
-    )
-    
-    desc_chunk = b'desc' + struct.pack('>q', len(desc_chunk_data)) + desc_chunk_data
-    data_chunk_header = b'data' + struct.pack('>q', 4 + len(pcm_data)) + struct.pack('>I', 0)
-    
-    os.makedirs(os.path.dirname(os.path.abspath(filename)), exist_ok=True)
-    with open(filename, 'wb') as f:
-        f.write(caff_header)
-        f.write(desc_chunk)
-        f.write(data_chunk_header)
-        f.write(pcm_data)
+    write_caf_stereo_pcm16(filename, clipped.tobytes(), sample_rate)
 
 # MARK: - DSP Utilities
 

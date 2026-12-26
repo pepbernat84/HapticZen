@@ -208,6 +208,9 @@ Thank you for reviewing Haptic Zen!
 3. HealthKit Integration:
    HealthKit tracking is disabled by default and is strictly opt-in under Menu -> Settings -> Sync with Apple Health. When enabled, sessions longer than 5 seconds are saved locally as Mindful Minutes.
 
-4. In-App Purchases:
+4. Background Audio:
+   The audio background mode keeps the ambient soundscape playing with the screen locked while the Sleep Timer is running. To test: Menu -> Settings -> choose a Soundscape, set the Sleep Timer to 5 minutes, and lock the device.
+
+5. In-App Purchases:
    Two Non-Consumable texture packs (com.hapticzen.pack.mechanical and com.hapticzen.pack.nature) and a Restore Purchases button are accessible under Menu -> Store (or by tapping any locked texture).
 ```

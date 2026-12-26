@@ -6,14 +6,15 @@ import UIKit
 class AudioEngine {
     static let shared = AudioEngine()
 
-    private var audioEngine = AVAudioEngine()
+    private(set) var audioEngine = AVAudioEngine()
     private var playerNode = AVAudioPlayerNode()
     private var ambientPlayerNode = AVAudioPlayerNode()
     private var varispeed = AVAudioUnitVarispeed()
     private var eq = AVAudioUnitEQ(numberOfBands: 1)
     private var reverb = AVAudioUnitReverb()
     
-    private var isRunning = false
+    /// Always read from the engine: the system can stop it on its own (calls, route changes).
+    private var isRunning: Bool { audioEngine.isRunning }
     private let player = AudioPlayer()
     private var activeSoundscapeID: String?
     private weak var cachedPreferences: UserPreferences?
@@ -80,7 +81,7 @@ class AudioEngine {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
-                self?.stop()
+                self?.suspendForBackground()
             }
         }
         observers.append(obs1)
@@ -117,6 +118,19 @@ class AudioEngine {
             }
         }
         observers.append(obs4)
+
+        let obs5 = NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            let changedEngine = notification.object as? AVAudioEngine
+            Task { @MainActor in
+                guard let self = self, changedEngine === self.audioEngine else { return }
+                self.handleConfigurationChange()
+            }
+        }
+        observers.append(obs5)
     }
 
     private func handleInterruption(_ notification: Notification) {
@@ -126,7 +140,8 @@ class AudioEngine {
             return
         }
         if type == .began {
-            stop()
+            // Keep the sleep timer: playback resumes when the interruption ends
+            pausePlayback()
         } else if type == .ended {
             if let optionsValue = userInfo[AVAudioSessionInterruptionOptionKey] as? UInt {
                 let options = AVAudioSession.InterruptionOptions(rawValue: optionsValue)
@@ -137,8 +152,16 @@ class AudioEngine {
         }
     }
 
+    /// The system stops the engine when the output route changes (e.g. plugging in headphones).
+    private func handleConfigurationChange() {
+        pausePlayback()
+        if UIApplication.shared.applicationState == .active || isSleepTimerActive {
+            start()
+        }
+    }
+
     private func handleMediaServicesReset() {
-        stop()
+        pausePlayback()
         // Media services reset invalidates all existing AVAudioEngine and AVAudioNode instances
         audioEngine = AVAudioEngine()
         playerNode = AVAudioPlayerNode()
@@ -157,31 +180,46 @@ class AudioEngine {
                 try? AVAudioSession.sharedInstance().setActive(true)
             }
             try audioEngine.start()
-            isRunning = true
             if let prefs = cachedPreferences, prefs.isAudioEnabled, prefs.selectedSoundscape != .none {
                 updateSoundscape(soundscape: prefs.selectedSoundscape, volume: prefs.soundscapeVolume, preferences: prefs)
             }
         } catch {
             print("Failed to start AVAudioEngine: \(error)")
-            if !audioEngine.isRunning {
-                isRunning = false
-            }
         }
     }
 
+    private var isSleepTimerActive: Bool { sleepTimerEndDate != nil }
+
+    /// Stops playback and cancels any pending sleep timer.
     func stop() {
         sleepTimerTask?.cancel()
         sleepTimerTask = nil
         sleepTimerMinutes = 0
         sleepTimerEndDate = nil
+        if let prefs = cachedPreferences, prefs.sleepTimerMinutes != 0 {
+            prefs.sleepTimerMinutes = 0
+        }
+        pausePlayback()
+    }
 
+    /// Called when the app leaves the foreground. A soundscape with a running sleep timer keeps
+    /// playing (including with the screen locked) until the timer ends; everything else stops.
+    func suspendForBackground() {
+        // Checks the selection, not the node: a call may have already paused playback at this point
+        let hasSoundscape = cachedPreferences.map { $0.isAudioEnabled && $0.selectedSoundscape != .none } ?? false
+        if isSleepTimerActive && hasSoundscape {
+            stopContinuousClip()
+        } else {
+            stop()
+        }
+    }
+
+    /// Stops the engine and its nodes without touching the sleep timer.
+    private func pausePlayback() {
         player.stop(playerNode: playerNode)
         ambientPlayerNode.stop()
         activeSoundscapeID = nil
-        if audioEngine.isRunning {
-            audioEngine.stop()
-            isRunning = false
-        }
+        audioEngine.stop()
     }
 
     func updateParameters(velocity: CGFloat, position: CGPoint, screenSize: CGSize, texture: HapticTexture, preferences: UserPreferences) {
@@ -194,6 +232,7 @@ class AudioEngine {
         if !audioEngine.isRunning {
             start()
         }
+        guard isRunning else { return }
         player.update(
             velocity: velocity,
             position: position,
@@ -224,6 +263,7 @@ class AudioEngine {
         if !audioEngine.isRunning {
             start()
         }
+        guard isRunning else { return }
 
         ambientPlayerNode.volume = Float(volume)
 
@@ -289,6 +329,9 @@ class AudioEngine {
             self.sleepTimerMinutes = 0
             self.sleepTimerEndDate = nil
             (preferences ?? self.cachedPreferences)?.sleepTimerMinutes = 0
+            if UIApplication.shared.applicationState != .active {
+                self.pausePlayback()
+            }
         }
     }
 }

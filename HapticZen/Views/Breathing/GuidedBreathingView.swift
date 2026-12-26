@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct GuidedBreathingView: View {
     @EnvironmentObject private var appState: AppState
@@ -10,7 +11,7 @@ struct GuidedBreathingView: View {
     @State private var currentPhase: BreathingPhase = .inhale
     @State private var circleScale: CGFloat = 0.4
     @State private var isTouchingCanvas: Bool = false
-    @State private var sessionStartTime: Date = Date()
+    @State private var sessionClock = MindfulSessionClock()
     @State private var phaseStartTime: Date = Date()
     @State private var displayedMindfulSeconds: Int = 0
     @State private var isSessionFinished: Bool = false
@@ -343,7 +344,8 @@ struct GuidedBreathingView: View {
         .onAppear {
             isSessionFinished = false
             let now = Date()
-            sessionStartTime = now
+            sessionClock = MindfulSessionClock()
+            sessionClock.resume(at: now)
             phaseStartTime = now
             displayedMindfulSeconds = 0
             circleScale = reduceMotion ? 0.75 : 0.4
@@ -363,6 +365,12 @@ struct GuidedBreathingView: View {
         }
         .onDisappear {
             stopSession()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            pauseSession()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            resumeSession()
         }
     }
 
@@ -392,8 +400,9 @@ struct GuidedBreathingView: View {
     }
 
     private func updateTimerAndPhase() {
+        guard sessionClock.isRunning else { return }
         let now = Date()
-        let elapsedWholeSeconds = Int(now.timeIntervalSince(sessionStartTime))
+        let elapsedWholeSeconds = Int(sessionClock.elapsed(at: now))
         if elapsedWholeSeconds != displayedMindfulSeconds {
             displayedMindfulSeconds = elapsedWholeSeconds
         }
@@ -454,12 +463,24 @@ struct GuidedBreathingView: View {
 
     private func stopSession() {
         guard !isSessionFinished else { return }
+        pauseSession()
         isSessionFinished = true
+    }
+
+    /// Saves the time breathed so far, so time spent with the app inactive is never recorded.
+    private func pauseSession() {
+        isTouchingCanvas = false
         hapticPlayer.stopBreathingSession()
-        let sessionDuration = Date().timeIntervalSince(sessionStartTime)
-        if sessionDuration > 5 {
-            HealthKitManager.shared.saveMindfulSession(duration: sessionDuration, preferences: appState.preferences)
+        let segmentDuration = sessionClock.pause()
+        if segmentDuration > 5 {
+            HealthKitManager.shared.saveMindfulSession(duration: segmentDuration, preferences: appState.preferences)
         }
+    }
+
+    private func resumeSession() {
+        guard !isSessionFinished, !sessionClock.isRunning else { return }
+        sessionClock.resume()
+        startPhase(firstActivePhase(for: activePattern))
     }
 
     private func finishSessionAndDismiss() {

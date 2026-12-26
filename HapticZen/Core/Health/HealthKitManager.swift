@@ -2,6 +2,33 @@ import Foundation
 import HealthKit
 import SwiftUI
 
+/// Measures a mindful session counting only the time the app is in the foreground.
+struct MindfulSessionClock {
+    private var accumulated: TimeInterval = 0
+    private var segmentStart: Date?
+
+    var isRunning: Bool { segmentStart != nil }
+
+    /// Foreground time since the session began, across all segments.
+    func elapsed(at now: Date = Date()) -> TimeInterval {
+        accumulated + (segmentStart.map { max(0, now.timeIntervalSince($0)) } ?? 0)
+    }
+
+    mutating func resume(at now: Date = Date()) {
+        guard segmentStart == nil else { return }
+        segmentStart = now
+    }
+
+    /// Ends the current segment and returns its duration, or 0 if already paused.
+    mutating func pause(at now: Date = Date()) -> TimeInterval {
+        guard let start = segmentStart else { return 0 }
+        let duration = max(0, now.timeIntervalSince(start))
+        accumulated += duration
+        segmentStart = nil
+        return duration
+    }
+}
+
 /// Manages authorization and recording of Mindful Sessions to Apple HealthKit.
 @MainActor
 class HealthKitManager: ObservableObject {

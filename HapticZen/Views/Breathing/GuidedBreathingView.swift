@@ -62,6 +62,25 @@ struct GuidedBreathingView: View {
         return (currentPhase == .inhale || currentPhase == .holdIn) ? 0.95 : 0.45
     }
 
+    /// Soft phase-adaptive glow, centered on the orb.
+    private var phaseNebula: some View {
+        Circle()
+            .fill(
+                RadialGradient(
+                    gradient: Gradient(colors: [
+                        phasePrimaryColor.opacity(0.36 * Double(circleScale)),
+                        phaseSecondaryColor.opacity(0.14 * Double(circleScale)),
+                        Color.clear
+                    ]),
+                    center: .center,
+                    startRadius: 16,
+                    endRadius: 270
+                )
+            )
+            .frame(width: 400, height: 400)
+            .scaleEffect(circleScale * 1.45)
+    }
+
     var body: some View {
         ZStack {
             if showCloseButton {
@@ -76,23 +95,7 @@ struct GuidedBreathingView: View {
                 Color.clear
             }
 
-            // Soft phase-adaptive radial nebula
-            Circle()
-                .fill(
-                    RadialGradient(
-                        gradient: Gradient(colors: [
-                            phasePrimaryColor.opacity(0.36 * Double(circleScale)),
-                            phaseSecondaryColor.opacity(0.14 * Double(circleScale)),
-                            Color.clear
-                        ]),
-                        center: .center,
-                        startRadius: 16,
-                        endRadius: 270
-                    )
-                )
-                .scaleEffect(circleScale * 1.45)
-
-            VStack(spacing: 28) {
+            VStack(spacing: 16) {
                 // Top header with optional close button, pattern switcher & timer summary
                 HStack(spacing: 10) {
                     if showCloseButton {
@@ -192,102 +195,104 @@ struct GuidedBreathingView: View {
                 Spacer()
 
                 // Holographic Resonance Orb & touch target
-                ZStack {
-                    // Outer precision orbital telemetry ring
-                    Circle()
-                        .stroke(
-                            phaseGradient.opacity(isTouchingCanvas ? 0.55 : 0.25),
-                            style: StrokeStyle(lineWidth: 1.2, dash: [4, 7])
-                        )
-                        .frame(width: 286, height: 286)
-                        .scaleEffect(0.72 + circleScale * 0.36)
-
-                    // Harmonic ripple rings
-                    ForEach(0..<3, id: \.self) { i in
+                VStack(spacing: 4) {
+                    ZStack {
+                        // Outer precision orbital telemetry ring
                         Circle()
                             .stroke(
-                                LinearGradient(
-                                    colors: [
-                                        phasePrimaryColor.opacity(isTouchingCanvas ? 0.34 - Double(i) * 0.08 : 0.14 - Double(i) * 0.03),
-                                        phaseSecondaryColor.opacity(0.06)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 1.5
+                                phaseGradient.opacity(isTouchingCanvas ? 0.55 : 0.25),
+                                style: StrokeStyle(lineWidth: 1.2, dash: [4, 7])
                             )
-                            .frame(width: 196 + CGFloat(i * 42), height: 196 + CGFloat(i * 42))
-                            .scaleEffect(circleScale * (1.0 + CGFloat(i) * 0.09))
-                    }
+                            .frame(width: 286, height: 286)
+                            .scaleEffect(0.72 + circleScale * 0.36)
 
-                    // Translucent glass outer shell + plasma core
-                    ZStack {
-                        Circle()
-                            .fill(
-                                RadialGradient(
-                                    colors: [
-                                        phasePrimaryColor.opacity(0.92),
-                                        phaseSecondaryColor.opacity(0.60),
-                                        phasePrimaryColor.opacity(0.24)
-                                    ],
-                                    center: .center,
-                                    startRadius: 8,
-                                    endRadius: 112
+                        // Harmonic ripple rings
+                        ForEach(0..<3, id: \.self) { i in
+                            Circle()
+                                .stroke(
+                                    LinearGradient(
+                                        colors: [
+                                            phasePrimaryColor.opacity(isTouchingCanvas ? 0.34 - Double(i) * 0.08 : 0.14 - Double(i) * 0.03),
+                                            phaseSecondaryColor.opacity(0.06)
+                                        ],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    ),
+                                    lineWidth: 1.5
                                 )
-                            )
+                                .frame(width: 196 + CGFloat(i * 42), height: 196 + CGFloat(i * 42))
+                                .scaleEffect(circleScale * (1.0 + CGFloat(i) * 0.09))
+                        }
 
-                        // Specular crescent reflection
-                        Circle()
-                            .fill(
-                                LinearGradient(
-                                    colors: [
-                                        Color.white.opacity(0.32),
-                                        Color.clear
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .center
+                        // Translucent glass outer shell + plasma core
+                        ZStack {
+                            Circle()
+                                .fill(
+                                    RadialGradient(
+                                        colors: [
+                                            phasePrimaryColor.opacity(0.92),
+                                            phaseSecondaryColor.opacity(0.60),
+                                            phasePrimaryColor.opacity(0.24)
+                                        ],
+                                        center: .center,
+                                        startRadius: 8,
+                                        endRadius: 112
+                                    )
                                 )
-                            )
 
-                        Circle()
-                            .strokeBorder(
-                                LinearGradient(
-                                    colors: [
-                                        Color.white.opacity(0.65),
-                                        phasePrimaryColor.opacity(0.6),
-                                        phaseSecondaryColor.opacity(0.25)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 1.8
-                            )
-                    }
-                    .frame(width: 186, height: 186)
-                    .scaleEffect(circleScale)
-                    .opacity(reduceMotion ? reduceMotionOpacity : 1.0)
-                    .animation(reduceMotion ? .easeInOut(duration: 0.35) : nil, value: currentPhase)
-                    .shadow(color: phasePrimaryColor.opacity(isTouchingCanvas ? 0.80 : 0.50), radius: isTouchingCanvas ? 36 : 18)
+                            // Specular crescent reflection
+                            Circle()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [
+                                            Color.white.opacity(0.32),
+                                            Color.clear
+                                        ],
+                                        startPoint: .topLeading,
+                                        endPoint: .center
+                                    )
+                                )
 
-                    // Phase text instructions inside/above orb
-                    VStack(spacing: 8) {
+                            Circle()
+                                .strokeBorder(
+                                    LinearGradient(
+                                        colors: [
+                                            Color.white.opacity(0.65),
+                                            phasePrimaryColor.opacity(0.6),
+                                            phaseSecondaryColor.opacity(0.25)
+                                        ],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    ),
+                                    lineWidth: 1.8
+                                )
+                        }
+                        .frame(width: 186, height: 186)
+                        .scaleEffect(circleScale)
+                        .opacity(reduceMotion ? reduceMotionOpacity : 1.0)
+                        .animation(reduceMotion ? .easeInOut(duration: 0.35) : nil, value: currentPhase)
+                        .shadow(color: phasePrimaryColor.opacity(isTouchingCanvas ? 0.80 : 0.50), radius: isTouchingCanvas ? 36 : 18)
+
                         Text(LocalizedStringKey(currentPhase.rawValue))
                             .font(.system(.title2, design: .rounded, weight: .bold))
                             .foregroundColor(.white)
                             .multilineTextAlignment(.center)
                             .minimumScaleFactor(0.75)
                             .shadow(color: Color.black.opacity(0.45), radius: 6, x: 0, y: 2)
-
-                        Text(isTouchingCanvas ? "breathing.touching" : "breathing.instruction")
-                            .font(.system(.subheadline, design: .rounded, weight: .medium))
-                            .foregroundColor(.white.opacity(0.88))
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 18)
-                            .minimumScaleFactor(0.8)
-                            .shadow(color: Color.black.opacity(0.35), radius: 4, x: 0, y: 1)
                     }
+                    .frame(width: 320, height: 320)
+                    .background(phaseNebula)
+
+                    // Below the orb: it shrinks to 40% while exhaling, so a full sentence never fits inside
+                    Text(isTouchingCanvas ? "breathing.touching" : "breathing.instruction")
+                        .font(.system(.subheadline, design: .rounded, weight: .medium))
+                        .foregroundColor(.white.opacity(0.88))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 18)
+                        .minimumScaleFactor(0.8)
+                        .shadow(color: Color.black.opacity(0.35), radius: 4, x: 0, y: 1)
                 }
-                .frame(width: 320, height: 320)
+                .zIndex(-1) // Keeps the nebula behind the header and footer
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)

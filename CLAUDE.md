@@ -33,6 +33,8 @@ xcodebuild test -scheme HapticZen -destination 'platform=iOS Simulator,name=iPho
 
 # Regenerar els sons (requereix numpy)
 python3 generate_audio_assets.py
+# Només els del Paquet Elements (sense numpy)
+python3 generate_audio_assets.py ocean_waves campfire
 ```
 Textos i notes per a l'App Store: `docs/APP_STORE_METADATA.md`.
 

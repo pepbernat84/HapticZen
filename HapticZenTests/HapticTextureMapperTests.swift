@@ -1,4 +1,5 @@
 import CoreGraphics
+import CoreHaptics
 import XCTest
 @testable import HapticZen
 
@@ -49,7 +50,7 @@ final class HapticTextureMapperTests: XCTestCase {
     }
 
     func testAllTexturesIntegrityAndIcons() {
-        XCTAssertEqual(HapticTexture.allTextures.count, 6)
+        XCTAssertEqual(HapticTexture.allTextures.count, 8)
         for texture in HapticTexture.allTextures {
             XCTAssertFalse(texture.id.isEmpty)
             XCTAssertFalse(texture.ahapFilename.isEmpty)
@@ -81,8 +82,18 @@ final class HapticTextureMapperTests: XCTestCase {
         let rainPack = TexturePack.pack(for: "heavy_rain")
         XCTAssertEqual(rainPack?.id, TexturePack.naturePack.id)
 
+        XCTAssertEqual(TexturePack.pack(for: "ocean_waves")?.id, TexturePack.elementsPack.id)
+
         let invalidPack = TexturePack.pack(for: "non_existent")
         XCTAssertNil(invalidPack)
+    }
+
+    func testEveryTextureBelongsToAPackAndEveryPaidPackIsForSale() {
+        for texture in HapticTexture.allTextures {
+            XCTAssertNotNil(TexturePack.pack(for: texture.id), texture.id)
+        }
+        let paid = TexturePack.allPacks.filter { !$0.isFree }.compactMap(\.productID)
+        XCTAssertEqual(Set(paid), ProductIDs.all)
     }
 
     func testRaisingIntensityIsNeverWeaker() {
@@ -115,6 +126,7 @@ final class HapticTextureMapperTests: XCTestCase {
     func testPatternsMatchDynamicParameterReference() throws {
         for texture in HapticTexture.allTextures {
             let url = try XCTUnwrap(Bundle.main.url(forResource: texture.ahapFilename, withExtension: "ahap"))
+            XCTAssertNoThrow(try CHHapticPattern(contentsOf: url), texture.id)
             let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
             let pattern = try XCTUnwrap(json["Pattern"] as? [[String: Any]])
             XCTAssertFalse(pattern.contains { $0["ParameterCurve"] != nil }, "\(texture.id): a curve would override the live intensity")

@@ -3723,6 +3723,138 @@
           }
         }
       }
+    },
+    "pack.elements.title": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paquet Elements"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elements Pack"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paquete Elementos"
+          }
+        }
+      }
+    },
+    "pack.elements.desc": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La calma del mar i l'escalfor d'un foc de llenya."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The calm of the sea and the warmth of a wood fire."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La calma del mar y el calor de un fuego de leña."
+          }
+        }
+      }
+    },
+    "texture.oceanWaves.title": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onades de Mar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocean Waves"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olas del Mar"
+          }
+        }
+      }
+    },
+    "texture.oceanWaves.desc": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onades que creixen i es desfan sota el dit, amb escuma suau."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waves that swell and fade under your finger, with soft foam."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olas que crecen y se deshacen bajo el dedo, con espuma suave."
+          }
+        }
+      }
+    },
+    "texture.campfire.title": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foc de Llenya"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Campfire"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuego de Leña"
+          }
+        }
+      }
+    },
+    "texture.campfire.desc": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espurnes i cruixits irregulars sobre el murmuri de les flames."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Irregular sparks and crackles over the murmur of the flames."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chispas y crujidos irregulares sobre el murmullo de las llamas."
+          }
+        }
+      }
     }
   },
   "version": "1.1"

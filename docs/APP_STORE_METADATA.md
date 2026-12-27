@@ -189,6 +189,7 @@ Configurar a **App Store Connect → Monetization → In-App Purchases** amb els
 | :--- | :--- | :---: | :---: | :--- |
 | `com.hapticzen.pack.mechanical` | Non-Consumable | Sí | $1.99 | Paquet Mecànic / Paquete Mecánico / Mechanical Pack |
 | `com.hapticzen.pack.nature` | Non-Consumable | Sí | $1.99 | Paquet Natural / Paquete Naturaleza / Nature Pack |
+| `com.hapticzen.pack.elements` *(1.2, encara no creat)* | Non-Consumable | Sí | $1.99 | Paquet Elements / Paquete Elementos / Elements Pack |
 
 Descripcions *(màx. 45 caràcters)*:
 * **`com.hapticzen.pack.mechanical`**:
@@ -199,6 +200,10 @@ Descripcions *(màx. 45 caràcters)*:
   * `ca`: *Textures de pluja intensa i neu trepitjada*
   * `es`: *Texturas de lluvia intensa y nieve pisada*
   * `en`: *Heavy rain and stepping on snow textures*
+* **`com.hapticzen.pack.elements`**:
+  * `ca`: *Textures d'onades de mar i foc de llenya*
+  * `es`: *Texturas de olas del mar y fuego de leña*
+  * `en`: *Ocean waves and campfire textures*
 
 ---
 

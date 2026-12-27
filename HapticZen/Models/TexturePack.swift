@@ -37,10 +37,20 @@ struct TexturePack: Identifiable, Equatable {
         isFree: false
     )
 
+    static let elementsPack = TexturePack(
+        id: "elements_pack",
+        productID: "com.hapticzen.pack.elements",
+        displayNameKey: "pack.elements.title",
+        descriptionKey: "pack.elements.desc",
+        textures: [.oceanWaves, .campfire],
+        isFree: false
+    )
+
     static let allPacks: [TexturePack] = [
         .freePack,
         .mechanicalPack,
-        .naturePack
+        .naturePack,
+        .elementsPack
     ]
 
     /// Finds the pack that contains a specific texture ID.

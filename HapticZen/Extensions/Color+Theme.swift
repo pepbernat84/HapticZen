@@ -61,6 +61,10 @@ extension HapticTexture {
             return Color(red: 0.18, green: 0.58, blue: 1.00)
         case "stepping_snow":
             return Color(red: 0.66, green: 0.92, blue: 1.00)
+        case "ocean_waves":
+            return Color(red: 0.10, green: 0.72, blue: 0.92)
+        case "campfire":
+            return Color(red: 1.00, green: 0.56, blue: 0.22)
         default:
             return .zenGlow
         }
@@ -80,6 +84,10 @@ extension HapticTexture {
             return Color(red: 0.15, green: 0.90, blue: 0.78)
         case "stepping_snow":
             return Color(red: 0.55, green: 0.62, blue: 1.00)
+        case "ocean_waves":
+            return Color(red: 0.24, green: 0.46, blue: 1.00)
+        case "campfire":
+            return Color(red: 1.00, green: 0.30, blue: 0.26)
         default:
             return .zenAuroraViolet
         }
@@ -103,6 +111,8 @@ extension TexturePack {
             return Color(red: 0.62, green: 0.42, blue: 1.00)
         case "nature_pack":
             return Color(red: 0.15, green: 0.90, blue: 0.78)
+        case "elements_pack":
+            return Color(red: 1.00, green: 0.56, blue: 0.22)
         default:
             return .zenGlow
         }
@@ -116,6 +126,8 @@ extension TexturePack {
             return Color(red: 1.00, green: 0.36, blue: 0.68)
         case "nature_pack":
             return Color(red: 0.18, green: 0.58, blue: 1.00)
+        case "elements_pack":
+            return Color(red: 0.10, green: 0.72, blue: 0.92)
         default:
             return .zenAuroraViolet
         }

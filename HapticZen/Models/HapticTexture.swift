@@ -28,6 +28,8 @@ struct HapticTexture: Identifiable, Equatable, Hashable {
         case "gears": return "gearshape.2.fill"
         case "heavy_rain": return "cloud.heavyrain.fill"
         case "stepping_snow": return "snowflake"
+        case "ocean_waves": return "water.waves"
+        case "campfire": return "flame.fill"
         default: return "sparkles"
         }
     }
@@ -114,12 +116,38 @@ struct HapticTexture: Identifiable, Equatable, Hashable {
         isContinuous: true
     )
 
+    static let oceanWaves = HapticTexture(
+        id: "ocean_waves",
+        displayNameKey: "texture.oceanWaves.title",
+        descriptionKey: "texture.oceanWaves.desc",
+        ahapFilename: "ocean_waves",
+        audioFilename: "ocean_waves",
+        defaultVisualStyle: .ripple,
+        baseIntensity: 0.65,
+        baseSharpness: 0.2,
+        isContinuous: true
+    )
+
+    static let campfire = HapticTexture(
+        id: "campfire",
+        displayNameKey: "texture.campfire.title",
+        descriptionKey: "texture.campfire.desc",
+        ahapFilename: "campfire",
+        audioFilename: "campfire",
+        defaultVisualStyle: .particles,
+        baseIntensity: 0.7,
+        baseSharpness: 0.5,
+        isContinuous: true
+    )
+
     static let allTextures: [HapticTexture] = [
         .bubbleWrap,
         .kineticSand,
         .typewriter,
         .gears,
         .heavyRain,
-        .steppingSnow
+        .steppingSnow,
+        .oceanWaves,
+        .campfire
     ]
 }

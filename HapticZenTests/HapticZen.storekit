@@ -53,6 +53,31 @@
       "productID" : "com.hapticzen.pack.nature",
       "referenceName" : "Nature Pack",
       "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "1.99",
+      "familyShareable" : true,
+      "internalID" : "1003",
+      "localizations" : [
+        {
+          "description" : "The calm of the sea and the warmth of a wood fire.",
+          "displayName" : "Elements Pack",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "La calma del mar i l'escalfor d'un foc de llenya.",
+          "displayName" : "Paquet Elements",
+          "locale" : "ca_ES"
+        },
+        {
+          "description" : "La calma del mar y el calor de un fuego de leña.",
+          "displayName" : "Paquete Elementos",
+          "locale" : "es_ES"
+        }
+      ],
+      "productID" : "com.hapticzen.pack.elements",
+      "referenceName" : "Elements Pack",
+      "type" : "NonConsumable"
     }
   ],
   "settings" : {

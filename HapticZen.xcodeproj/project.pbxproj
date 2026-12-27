@@ -37,16 +37,20 @@
 		142C0B7518EF0793A1C56BB7 /* UserPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 892229DEE6DCED84A4A8CF33 /* UserPreferences.swift */; };
 		755A39C4A09FD2D398EA203F /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 58BF47ED8D84EB1A6CC350DF /* Preview Assets.xcassets */; };
 		267F6C75CBD495BB1F4A3602 /* bubble_wrap.ahap in Resources */ = {isa = PBXBuildFile; fileRef = 87BA3F41359F55F91F11CF2C /* bubble_wrap.ahap */; };
+		2D198FF2A6A922E2D3C2A36C /* campfire.ahap in Resources */ = {isa = PBXBuildFile; fileRef = FE05DF446153FDD39CCBEB65 /* campfire.ahap */; };
 		F3BF678435E9569C7041026B /* gears.ahap in Resources */ = {isa = PBXBuildFile; fileRef = EC82EFEC6FD15EE1FF550F19 /* gears.ahap */; };
 		377CE9C4227490B0C1E05A9A /* heavy_rain.ahap in Resources */ = {isa = PBXBuildFile; fileRef = 00EA93ADD0A625A960374665 /* heavy_rain.ahap */; };
 		281F881EC9CB3B45FF1F6909 /* kinetic_sand.ahap in Resources */ = {isa = PBXBuildFile; fileRef = F249048E4A31B7ED6D06D0BC /* kinetic_sand.ahap */; };
+		D4DB35489F988D14ED3C87B4 /* ocean_waves.ahap in Resources */ = {isa = PBXBuildFile; fileRef = C3FED63998990BA1E9FA185A /* ocean_waves.ahap */; };
 		06706F346C6A0A3E245CC825 /* stepping_snow.ahap in Resources */ = {isa = PBXBuildFile; fileRef = 01F7B9FCFE44F86FC240F179 /* stepping_snow.ahap */; };
 		E3BD5BDEF5767C8F25935769 /* typewriter.ahap in Resources */ = {isa = PBXBuildFile; fileRef = 0D94E8281CB0DC3319BD49D9 /* typewriter.ahap */; };
 		43E1B364CB52F422AAFB2E69 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DA9286D607ED6AB18207DC80 /* Assets.xcassets */; };
 		BA3E00A51217CA927D6FACC1 /* bubble_wrap.caf in Resources */ = {isa = PBXBuildFile; fileRef = D1A53D7F7925607DC1CA9FA4 /* bubble_wrap.caf */; };
+		5DE4A4B0827ADC51B5C03706 /* campfire.caf in Resources */ = {isa = PBXBuildFile; fileRef = 2306B8D84ECFB009E12462E1 /* campfire.caf */; };
 		637ACF44201084287B590927 /* gears.caf in Resources */ = {isa = PBXBuildFile; fileRef = FED846BFAF7AC7C74FD9B930 /* gears.caf */; };
 		B91BA83035E2578CC6DBA363 /* heavy_rain.caf in Resources */ = {isa = PBXBuildFile; fileRef = 15B04607CCFA96E64C3BC715 /* heavy_rain.caf */; };
 		5728D9B73C609EB3143867B1 /* kinetic_sand.caf in Resources */ = {isa = PBXBuildFile; fileRef = 5158B8219C7AEAA4C250068A /* kinetic_sand.caf */; };
+		EB493A613D06ABD202004534 /* ocean_waves.caf in Resources */ = {isa = PBXBuildFile; fileRef = 9557263A4E879603BF92EA5C /* ocean_waves.caf */; };
 		932F271FC56D8FBC45ECC271 /* stepping_snow.caf in Resources */ = {isa = PBXBuildFile; fileRef = 07CD2B7F11D6C3CEC08A8224 /* stepping_snow.caf */; };
 		9441C5535FEBE034C4B16B73 /* typewriter.caf in Resources */ = {isa = PBXBuildFile; fileRef = 537DE979DF241FB8D4753D1E /* typewriter.caf */; };
 		C57B39714C97F5B2005AF102 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A84E5CBE3F721A28DD282824 /* InfoPlist.xcstrings */; };
@@ -149,16 +153,20 @@
 		892229DEE6DCED84A4A8CF33 /* UserPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UserPreferences.swift"; sourceTree = "<group>"; };
 		58BF47ED8D84EB1A6CC350DF /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		87BA3F41359F55F91F11CF2C /* bubble_wrap.ahap */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "bubble_wrap.ahap"; sourceTree = "<group>"; };
+		FE05DF446153FDD39CCBEB65 /* campfire.ahap */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "campfire.ahap"; sourceTree = "<group>"; };
 		EC82EFEC6FD15EE1FF550F19 /* gears.ahap */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "gears.ahap"; sourceTree = "<group>"; };
 		00EA93ADD0A625A960374665 /* heavy_rain.ahap */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "heavy_rain.ahap"; sourceTree = "<group>"; };
 		F249048E4A31B7ED6D06D0BC /* kinetic_sand.ahap */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "kinetic_sand.ahap"; sourceTree = "<group>"; };
+		C3FED63998990BA1E9FA185A /* ocean_waves.ahap */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "ocean_waves.ahap"; sourceTree = "<group>"; };
 		01F7B9FCFE44F86FC240F179 /* stepping_snow.ahap */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "stepping_snow.ahap"; sourceTree = "<group>"; };
 		0D94E8281CB0DC3319BD49D9 /* typewriter.ahap */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "typewriter.ahap"; sourceTree = "<group>"; };
 		DA9286D607ED6AB18207DC80 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
 		D1A53D7F7925607DC1CA9FA4 /* bubble_wrap.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.aiff; path = "bubble_wrap.caf"; sourceTree = "<group>"; };
+		2306B8D84ECFB009E12462E1 /* campfire.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.aiff; path = "campfire.caf"; sourceTree = "<group>"; };
 		FED846BFAF7AC7C74FD9B930 /* gears.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.aiff; path = "gears.caf"; sourceTree = "<group>"; };
 		15B04607CCFA96E64C3BC715 /* heavy_rain.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.aiff; path = "heavy_rain.caf"; sourceTree = "<group>"; };
 		5158B8219C7AEAA4C250068A /* kinetic_sand.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.aiff; path = "kinetic_sand.caf"; sourceTree = "<group>"; };
+		9557263A4E879603BF92EA5C /* ocean_waves.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.aiff; path = "ocean_waves.caf"; sourceTree = "<group>"; };
 		07CD2B7F11D6C3CEC08A8224 /* stepping_snow.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.aiff; path = "stepping_snow.caf"; sourceTree = "<group>"; };
 		537DE979DF241FB8D4753D1E /* typewriter.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.aiff; path = "typewriter.caf"; sourceTree = "<group>"; };
 		A84E5CBE3F721A28DD282824 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "InfoPlist.xcstrings"; sourceTree = "<group>"; };
@@ -453,9 +461,11 @@
 			isa = PBXGroup;
 			children = (
 				87BA3F41359F55F91F11CF2C,
+				FE05DF446153FDD39CCBEB65,
 				EC82EFEC6FD15EE1FF550F19,
 				00EA93ADD0A625A960374665,
 				F249048E4A31B7ED6D06D0BC,
+				C3FED63998990BA1E9FA185A,
 				01F7B9FCFE44F86FC240F179,
 				0D94E8281CB0DC3319BD49D9,
 			);
@@ -467,9 +477,11 @@
 			isa = PBXGroup;
 			children = (
 				D1A53D7F7925607DC1CA9FA4,
+				2306B8D84ECFB009E12462E1,
 				FED846BFAF7AC7C74FD9B930,
 				15B04607CCFA96E64C3BC715,
 				5158B8219C7AEAA4C250068A,
+				9557263A4E879603BF92EA5C,
 				07CD2B7F11D6C3CEC08A8224,
 				537DE979DF241FB8D4753D1E,
 			);
@@ -655,16 +667,20 @@
 			files = (
 				755A39C4A09FD2D398EA203F /* Preview Assets.xcassets in Resources */,
 				267F6C75CBD495BB1F4A3602 /* bubble_wrap.ahap in Resources */,
+				2D198FF2A6A922E2D3C2A36C /* campfire.ahap in Resources */,
 				F3BF678435E9569C7041026B /* gears.ahap in Resources */,
 				377CE9C4227490B0C1E05A9A /* heavy_rain.ahap in Resources */,
 				281F881EC9CB3B45FF1F6909 /* kinetic_sand.ahap in Resources */,
+				D4DB35489F988D14ED3C87B4 /* ocean_waves.ahap in Resources */,
 				06706F346C6A0A3E245CC825 /* stepping_snow.ahap in Resources */,
 				E3BD5BDEF5767C8F25935769 /* typewriter.ahap in Resources */,
 				43E1B364CB52F422AAFB2E69 /* Assets.xcassets in Resources */,
 				BA3E00A51217CA927D6FACC1 /* bubble_wrap.caf in Resources */,
+				5DE4A4B0827ADC51B5C03706 /* campfire.caf in Resources */,
 				637ACF44201084287B590927 /* gears.caf in Resources */,
 				B91BA83035E2578CC6DBA363 /* heavy_rain.caf in Resources */,
 				5728D9B73C609EB3143867B1 /* kinetic_sand.caf in Resources */,
+				EB493A613D06ABD202004534 /* ocean_waves.caf in Resources */,
 				932F271FC56D8FBC45ECC271 /* stepping_snow.caf in Resources */,
 				9441C5535FEBE034C4B16B73 /* typewriter.caf in Resources */,
 				C57B39714C97F5B2005AF102 /* InfoPlist.xcstrings in Resources */,

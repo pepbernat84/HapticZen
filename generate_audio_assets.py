@@ -1,8 +1,14 @@
 import array
 import os
 import math
+import random
 import struct
-import numpy as np
+import sys
+
+try:
+    import numpy as np
+except ImportError:
+    np = None  # Only the six original textures need it; the Elements Pack is plain Python
 
 def write_caf_stereo_pcm16(filename, mono_pcm, sample_rate=44100):
     """
@@ -43,16 +49,16 @@ def generate_caf_linear_pcm(filename, samples, sample_rate=44100):
     """
     Peak-normalizes mono samples and saves them as a 16-bit stereo CAF file.
     """
-    samples = np.asarray(samples, dtype=np.float32)
+    samples = [float(s) for s in samples]
     # Peak normalization to -0.5 dBFS if signal has content
-    peak = np.max(np.abs(samples))
-    if peak > 0:
-        target_peak = 10.0 ** (-0.5 / 20.0) # ~0.944
-        samples = samples * (target_peak / peak)
+    peak = max(abs(s) for s in samples)
+    gain = 10.0 ** (-0.5 / 20.0) / peak if peak > 0 else 0.0 # ~0.944
 
     # Quantize to 16-bit PCM
-    clipped = np.clip(samples * 32767.0, -32768, 32767).astype('<i2')
-    write_caf_stereo_pcm16(filename, clipped.tobytes(), sample_rate)
+    pcm = array.array('h', (int(s * gain * 32767.0) for s in samples))
+    if sys.byteorder == 'big':
+        pcm.byteswap()
+    write_caf_stereo_pcm16(filename, pcm.tobytes(), sample_rate)
 
 # MARK: - DSP Utilities
 
@@ -357,9 +363,88 @@ def generate_stepping_snow(sample_rate=44100):
     looped = apply_equal_power_crossfade(combined, fade_len)
     return looped
 
+# MARK: - Elements Pack (plain Python, no numpy)
+
+def band_noise(rng, n, low, high, sample_rate=44100):
+    """White noise through two one-pole low-passes and one high-pass, scaled to unit RMS."""
+    a_high = 1.0 - math.exp(-2.0 * math.pi * high / sample_rate)
+    a_low = 1.0 - math.exp(-2.0 * math.pi * low / sample_rate)
+    y1 = y2 = slow = 0.0
+    out = []
+    for _ in range(n):
+        y1 += a_high * (rng.gauss(0.0, 1.0) - y1)
+        y2 += a_high * (y1 - y2)
+        slow += a_low * (y2 - slow)
+        out.append(y2 - slow)
+    rms = math.sqrt(sum(s * s for s in out) / n)
+    return [s / rms for s in out]
+
+def loop_noise(rng, n, low, high, sample_rate=44100):
+    """Band noise of length `n` whose end runs into its start without a click."""
+    fade = int(sample_rate * 0.3)
+    raw = band_noise(rng, n + fade, low, high, sample_rate)
+    for i in range(fade):
+        angle = 0.5 * math.pi * i / fade
+        raw[i] = raw[i] * math.sin(angle) + raw[n + i] * math.cos(angle)
+    return raw[:n]
+
+def generate_ocean_waves(sample_rate=44100):
+    """
+    Ocean Waves: two swells of 4 s, each with a deep body and foam that hisses after the crest.
+    Every envelope repeats exactly, so the 8 s loop has no seam.
+    """
+    rng = random.Random(12)
+    n = sample_rate * 8
+    deep = loop_noise(rng, n, 45, 260, sample_rate)
+    body = loop_noise(rng, n, 250, 1500, sample_rate)
+    foam = loop_noise(rng, n, 2200, 7000, sample_rate)
+    out = []
+    for i in range(n):
+        position = i / (sample_rate * 4.0)
+        height = 1.0 if position < 1.0 else 0.8 + 0.2 * abs(math.cos(math.pi * (position - 1.0)))
+        crest = 0.5 + 0.5 * math.cos(2.0 * math.pi * position)
+        wash = 0.5 + 0.5 * math.cos(2.0 * math.pi * (position - 0.12))
+        out.append(height * (deep[i] * (0.18 + 0.32 * crest)
+                             + body[i] * (0.05 + 0.33 * crest ** 2)
+                             + foam[i] * (0.02 + 0.20 * wash ** 3)))
+    return [math.tanh(s * 0.5) for s in out]
+
+def generate_campfire(sample_rate=44100):
+    """
+    Campfire: a low flutter of flames with irregular crackles and a few deeper wood pops.
+    Crackles wrap around the end of the 6 s loop.
+    """
+    rng = random.Random(7)
+    n = sample_rate * 6
+    flames = loop_noise(rng, n, 40, 320, sample_rate)
+    air = loop_noise(rng, n, 500, 2600, sample_rate)
+    out = []
+    for i in range(n):
+        turn = 2.0 * math.pi * i / n
+        flutter = 0.7 + 0.18 * math.sin(3 * turn) + 0.12 * math.sin(7 * turn + 1.0)
+        out.append(flames[i] * 0.14 * flutter + air[i] * 0.03 * flutter)
+
+    snap = band_noise(rng, sample_rate, 1200, 5000, sample_rate)
+    for _ in range(95):
+        start = rng.randrange(n)
+        offset = rng.randrange(sample_rate // 2)
+        decay = rng.uniform(0.0008, 0.004) * sample_rate
+        level = 0.05 + 0.20 * rng.random() ** 3
+        for k in range(int(decay * 6)):
+            out[(start + k) % n] += snap[offset + k] * level * math.exp(-k / decay)
+    for _ in range(6):
+        start = rng.randrange(n)
+        pitch = rng.uniform(420.0, 900.0)
+        decay = rng.uniform(0.010, 0.018) * sample_rate
+        for k in range(int(decay * 6)):
+            tone = math.sin(2.0 * math.pi * pitch * k / sample_rate)
+            out[(start + k) % n] += (tone * 0.6 + snap[k] * 0.2) * 0.35 * math.exp(-k / decay)
+    return [math.tanh(s * 1.1) for s in out]
+
 # MARK: - Main Execution
 
-def main():
+def main(names=None):
+    """Generates every sound, or only those named, e.g. `generate_audio_assets.py ocean_waves campfire`."""
     root_dir = os.path.dirname(os.path.abspath(__file__))
     out_dir = os.path.join(root_dir, "HapticZen", "Resources", "Audio")
     os.makedirs(out_dir, exist_ok=True)
@@ -370,9 +455,14 @@ def main():
         "typewriter.caf": generate_typewriter,
         "gears.caf": generate_gears,
         "heavy_rain.caf": generate_heavy_rain,
-        "stepping_snow.caf": generate_stepping_snow
+        "stepping_snow.caf": generate_stepping_snow,
+        "ocean_waves.caf": generate_ocean_waves,
+        "campfire.caf": generate_campfire
     }
     
+    if names:
+        generators = {f"{name}.caf": generators[f"{name}.caf"] for name in names}
+
     print("=" * 60)
     print("Generating High-Fidelity ASMR Audio Assets (Apple CAF PCM)")
     print("=" * 60)
@@ -383,9 +473,8 @@ def main():
         generate_caf_linear_pcm(filepath, samples)
         
         duration = len(samples) / 44100.0
-        peak = np.max(np.abs(samples))
-        rms = np.sqrt(np.mean(samples ** 2))
-        rms_db = 20.0 * np.log10(rms + 1e-9)
+        rms = math.sqrt(sum(float(s) ** 2 for s in samples) / len(samples))
+        rms_db = 20.0 * math.log10(rms + 1e-9)
         file_size = os.path.getsize(filepath)
         
         print(f"-> {filename:<18} | Dur: {duration:.2f}s | Samples: {len(samples):>6} | RMS: {rms_db:>6.1f} dBFS | Size: {file_size/1024:.1f} KB")
@@ -395,4 +484,4 @@ def main():
     print("=" * 60)
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

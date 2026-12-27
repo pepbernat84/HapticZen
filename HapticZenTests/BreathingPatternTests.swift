@@ -35,7 +35,7 @@ final class BreathingPatternTests: XCTestCase {
 
     func testBreathingPatternsDurationsAndCycles() {
         // Paced (4-2-6-2)
-        let paced = BreathingPattern.paced
+        let paced = BreathingPattern.paced.rhythm(custom: .standard)
         XCTAssertEqual(paced.duration(for: .inhale), 4.0)
         XCTAssertEqual(paced.duration(for: .holdIn), 2.0)
         XCTAssertEqual(paced.duration(for: .exhale), 6.0)
@@ -43,7 +43,7 @@ final class BreathingPatternTests: XCTestCase {
         XCTAssertEqual(paced.totalCycleDuration, 14.0)
 
         // Box (4-4-4-4)
-        let box = BreathingPattern.box
+        let box = BreathingPattern.box.rhythm(custom: .standard)
         XCTAssertEqual(box.duration(for: .inhale), 4.0)
         XCTAssertEqual(box.duration(for: .holdIn), 4.0)
         XCTAssertEqual(box.duration(for: .exhale), 4.0)
@@ -51,7 +51,7 @@ final class BreathingPatternTests: XCTestCase {
         XCTAssertEqual(box.totalCycleDuration, 16.0)
 
         // Relax 4-7-8
-        let relax478 = BreathingPattern.relax478
+        let relax478 = BreathingPattern.relax478.rhythm(custom: .standard)
         XCTAssertEqual(relax478.duration(for: .inhale), 4.0)
         XCTAssertEqual(relax478.duration(for: .holdIn), 7.0)
         XCTAssertEqual(relax478.duration(for: .exhale), 8.0)
@@ -59,7 +59,7 @@ final class BreathingPatternTests: XCTestCase {
         XCTAssertEqual(relax478.totalCycleDuration, 19.0)
 
         // Resonant Coherence (5-0-5-0)
-        let resonant = BreathingPattern.resonant
+        let resonant = BreathingPattern.resonant.rhythm(custom: .standard)
         XCTAssertEqual(resonant.duration(for: .inhale), 5.0)
         XCTAssertEqual(resonant.duration(for: .holdIn), 0.0)
         XCTAssertEqual(resonant.duration(for: .exhale), 5.0)
@@ -71,8 +71,37 @@ final class BreathingPatternTests: XCTestCase {
         for pattern in BreathingPattern.allCases {
             XCTAssertFalse(pattern.id.isEmpty)
             XCTAssertFalse(pattern.iconName.isEmpty)
-            XCTAssertGreaterThan(pattern.totalCycleDuration, 0)
+            XCTAssertGreaterThan(pattern.rhythm(custom: .standard).totalCycleDuration, 0)
         }
+    }
+
+    func testCustomRhythmStaysInRangeAndSkipsEmptyPauses() {
+        let rhythm = BreathingRhythm(inhale: 0, holdIn: 99, exhale: 40, holdOut: 0)
+        XCTAssertEqual(rhythm.storage, "2-10-12-0")
+        XCTAssertEqual(rhythm.nextPhase(after: .exhale), .inhale)
+        XCTAssertEqual(BreathingPattern.custom.rhythm(custom: rhythm), rhythm)
+    }
+
+    func testRhythmStorageAndLabel() {
+        XCTAssertEqual(BreathingRhythm(storage: "4-7-8-0")?.label, "4-7-8")
+        XCTAssertEqual(BreathingRhythm(storage: "5-0-5-0")?.label, "5-5")
+        XCTAssertEqual(BreathingRhythm(storage: "4-0-6-2")?.label, "4-0-6-2")
+        XCTAssertNil(BreathingRhythm(storage: ""))
+        XCTAssertNil(BreathingRhythm(storage: "4-x-6-2"))
+        XCTAssertNil(BreathingRhythm(storage: "4-2-6"))
+    }
+
+    func testCustomRhythmIsSaved() throws {
+        let suite = "customRhythmTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let prefs = UserPreferences(defaults: defaults)
+        XCTAssertEqual(prefs.customBreathingRhythm, .standard)
+        prefs.selectedBreathingPattern = .custom
+        prefs.customBreathingRhythm[.exhale] = 9
+
+        let reloaded = UserPreferences(defaults: defaults)
+        XCTAssertEqual(reloaded.activeBreathingRhythm, BreathingRhythm(inhale: 4, holdIn: 2, exhale: 9, holdOut: 2))
     }
 
     func testSessionClockIgnoresInactiveTime() {

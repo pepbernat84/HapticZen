@@ -28,6 +28,7 @@
 		17B1B82698250BBFB007C24D /* Color+Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25B601E8819CA4354DE8D700 /* Color+Theme.swift */; };
 		81352F11BFB71E28B25A6C4F /* View+ConditionalModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C15DCCA8E57FA78BA365E31 /* View+ConditionalModifier.swift */; };
 		926D741D8BC33BB274AEC549 /* BreathingPattern.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AB01BA8E1BE76E791909B93 /* BreathingPattern.swift */; };
+		779F0C52339BF362D63B7999 /* BreathingRhythm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54BC4E3E9FE9D3BB999B19C5 /* BreathingRhythm.swift */; };
 		1FB473AF8D238CA02852A74A /* BreathingSessionLength.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEC2BC24D714DA1BF791E68E /* BreathingSessionLength.swift */; };
 		43816803BFBFB26CCCA211EA /* DragState.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC2DDF87514CFB8F0AA1576F /* DragState.swift */; };
 		9BD6017E0A86D2FB33BE75E7 /* HapticTexture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B70853E0043E5B28EF15014 /* HapticTexture.swift */; };
@@ -53,6 +54,7 @@
 		987A83A4A728ECC3EAFA4532 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3C9C1C7DC656B100539EDA20 /* Localizable.xcstrings */; };
 		3EC908874A0F93418144E418 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 600ED692C50D564054540897 /* PrivacyInfo.xcprivacy */; };
 		DD63CF7FEF2512F784822AFD /* BreathingSummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DE1B474F88F98EA50515196 /* BreathingSummaryView.swift */; };
+		A0AE95CD28E4F9D84433DE89 /* CustomRhythmEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE79658103FB3BBF18036464 /* CustomRhythmEditor.swift */; };
 		201FEBAF74BDB4E90E8FE3F5 /* GuidedBreathingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EBC6E1ED096FDB26500F223 /* GuidedBreathingView.swift */; };
 		9933F14818EB9C657B429F06 /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA3ACA894F4B89AFE758473B /* CanvasView.swift */; };
 		5A6B1C335F81D19BA373AB37 /* CanvasViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFBB46BC4AB9DCB3EFEFE589 /* CanvasViewModel.swift */; };
@@ -138,6 +140,7 @@
 		A6D3EB756C5AC1335DCA495B /* HapticZen.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "HapticZen.entitlements"; sourceTree = "<group>"; };
 		C3CCD4D7E8BB29718B173548 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
 		3AB01BA8E1BE76E791909B93 /* BreathingPattern.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BreathingPattern.swift"; sourceTree = "<group>"; };
+		54BC4E3E9FE9D3BB999B19C5 /* BreathingRhythm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BreathingRhythm.swift"; sourceTree = "<group>"; };
 		FEC2BC24D714DA1BF791E68E /* BreathingSessionLength.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BreathingSessionLength.swift"; sourceTree = "<group>"; };
 		BC2DDF87514CFB8F0AA1576F /* DragState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DragState.swift"; sourceTree = "<group>"; };
 		5B70853E0043E5B28EF15014 /* HapticTexture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HapticTexture.swift"; sourceTree = "<group>"; };
@@ -165,6 +168,7 @@
 		67CAAB51423C06D5E431401A /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = "en.lproj/AppShortcuts.strings"; sourceTree = "<group>"; };
 		C97CB08D56C347BB8BF92F1B /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = "es.lproj/AppShortcuts.strings"; sourceTree = "<group>"; };
 		7DE1B474F88F98EA50515196 /* BreathingSummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BreathingSummaryView.swift"; sourceTree = "<group>"; };
+		CE79658103FB3BBF18036464 /* CustomRhythmEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CustomRhythmEditor.swift"; sourceTree = "<group>"; };
 		6EBC6E1ED096FDB26500F223 /* GuidedBreathingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GuidedBreathingView.swift"; sourceTree = "<group>"; };
 		EA3ACA894F4B89AFE758473B /* CanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CanvasView.swift"; sourceTree = "<group>"; };
 		BFBB46BC4AB9DCB3EFEFE589 /* CanvasViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CanvasViewModel.swift"; sourceTree = "<group>"; };
@@ -409,6 +413,7 @@
 			isa = PBXGroup;
 			children = (
 				3AB01BA8E1BE76E791909B93,
+				54BC4E3E9FE9D3BB999B19C5,
 				FEC2BC24D714DA1BF791E68E,
 				BC2DDF87514CFB8F0AA1576F,
 				5B70853E0043E5B28EF15014,
@@ -489,6 +494,7 @@
 			isa = PBXGroup;
 			children = (
 				7DE1B474F88F98EA50515196,
+				CE79658103FB3BBF18036464,
 				6EBC6E1ED096FDB26500F223,
 			);
 			name = "Breathing";
@@ -713,6 +719,7 @@
 				17B1B82698250BBFB007C24D /* Color+Theme.swift in Sources */,
 				81352F11BFB71E28B25A6C4F /* View+ConditionalModifier.swift in Sources */,
 				926D741D8BC33BB274AEC549 /* BreathingPattern.swift in Sources */,
+				779F0C52339BF362D63B7999 /* BreathingRhythm.swift in Sources */,
 				1FB473AF8D238CA02852A74A /* BreathingSessionLength.swift in Sources */,
 				43816803BFBFB26CCCA211EA /* DragState.swift in Sources */,
 				9BD6017E0A86D2FB33BE75E7 /* HapticTexture.swift in Sources */,
@@ -720,6 +727,7 @@
 				DA4A971117BCBC32A0E75895 /* TexturePack.swift in Sources */,
 				142C0B7518EF0793A1C56BB7 /* UserPreferences.swift in Sources */,
 				DD63CF7FEF2512F784822AFD /* BreathingSummaryView.swift in Sources */,
+				A0AE95CD28E4F9D84433DE89 /* CustomRhythmEditor.swift in Sources */,
 				201FEBAF74BDB4E90E8FE3F5 /* GuidedBreathingView.swift in Sources */,
 				9933F14818EB9C657B429F06 /* CanvasView.swift in Sources */,
 				5A6B1C335F81D19BA373AB37 /* CanvasViewModel.swift in Sources */,

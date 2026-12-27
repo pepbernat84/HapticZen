@@ -137,11 +137,15 @@ struct SettingsView: View {
                             accent: .zenGlow,
                             title: "settings.wellness.breathingPattern",
                             selection: $appState.preferences.selectedBreathingPatternString,
-                            selectionTitle: appState.preferences.selectedBreathingPattern.shortNameKey
+                            selectionTitle: appState.preferences.selectedBreathingPattern.shortName(custom: appState.preferences.customBreathingRhythm)
                         ) {
                             ForEach(BreathingPattern.allCases) { pattern in
                                 Text(pattern.displayNameKey).tag(pattern.rawValue)
                             }
+                        }
+
+                        if appState.preferences.selectedBreathingPattern == .custom {
+                            CustomRhythmEditor(rhythm: $appState.preferences.customBreathingRhythm)
                         }
 
                         Divider().background(Color.white.opacity(0.08))
@@ -322,6 +326,9 @@ struct SettingsView: View {
             SharedDataManager.dailyGoalMinutes = newGoal
         }
         .onChange(of: appState.preferences.selectedBreathingPatternString) { _ in
+            SharedDataManager.sync(from: appState.preferences)
+        }
+        .onChange(of: appState.preferences.customBreathingRhythm) { _ in
             SharedDataManager.sync(from: appState.preferences)
         }
         .onChange(of: appState.preferences.isHealthKitTrackingEnabled) { enabled in

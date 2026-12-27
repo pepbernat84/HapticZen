@@ -23,6 +23,7 @@ class UserPreferences: ObservableObject {
         static let preferredVisualStyle = "preferredVisualStyle"
         static let hasSeenOnboarding = "hasSeenOnboarding"
         static let selectedBreathingPattern = "selectedBreathingPattern"
+        static let customBreathingRhythm = "customBreathingRhythm"
         static let breathingSessionMinutes = "breathingSessionMinutes"
         static let isReminderEnabled = "isReminderEnabled"
         static let reminderMinuteOfDay = "reminderMinuteOfDay"
@@ -94,6 +95,11 @@ class UserPreferences: ObservableObject {
 
     @Published var selectedBreathingPatternString: String {
         didSet { defaults.set(selectedBreathingPatternString, forKey: Keys.selectedBreathingPattern) }
+    }
+
+    /// The user's own rhythm, used by the `custom` pattern.
+    @Published var customBreathingRhythm: BreathingRhythm {
+        didSet { defaults.set(customBreathingRhythm.storage, forKey: Keys.customBreathingRhythm) }
     }
 
     /// Length of guided breathing sessions in minutes (`0` means no limit).
@@ -169,6 +175,9 @@ class UserPreferences: ObservableObject {
             : false
         self.selectedBreathingPatternString = defaults.string(forKey: Keys.selectedBreathingPattern) ?? BreathingPattern.paced.rawValue
 
+        self.customBreathingRhythm = defaults.string(forKey: Keys.customBreathingRhythm)
+            .flatMap(BreathingRhythm.init(storage:)) ?? .standard
+
         let rawLength = defaults.integer(forKey: Keys.breathingSessionMinutes)
         self.breathingSessionMinutes = BreathingSessionLength.options.contains(rawLength) ? rawLength : 0
         self.isReminderEnabled = defaults.bool(forKey: Keys.isReminderEnabled)
@@ -183,6 +192,11 @@ class UserPreferences: ObservableObject {
         set {
             selectedBreathingPatternString = newValue.rawValue
         }
+    }
+
+    /// Seconds of each phase for the selected pattern.
+    var activeBreathingRhythm: BreathingRhythm {
+        selectedBreathingPattern.rhythm(custom: customBreathingRhythm)
     }
 
     var selectedTexture: HapticTexture {

@@ -29,6 +29,8 @@ enum BreathingPattern: String, CaseIterable, Identifiable, Codable {
     case relax478 = "relax478"
     /// 5-0-5-0: Resonant frequency / Heart Rate Variability (HRV) coherence (6 breaths per minute).
     case resonant = "resonant"
+    /// Rhythm chosen by the user.
+    case custom = "custom"
 
     var id: String { rawValue }
 
@@ -38,15 +40,18 @@ enum BreathingPattern: String, CaseIterable, Identifiable, Codable {
         case .box: return "breathing.pattern.box.title"
         case .relax478: return "breathing.pattern.relax478.title"
         case .resonant: return "breathing.pattern.resonant.title"
+        case .custom: return "breathing.pattern.custom.title"
         }
     }
 
-    var shortNameKey: LocalizedStringKey {
+    /// Name with its seconds, such as "Calm 4-2-6-2".
+    func shortName(custom: BreathingRhythm) -> LocalizedStringKey {
         switch self {
         case .paced: return "breathing.pattern.paced.short"
         case .box: return "breathing.pattern.box.short"
         case .relax478: return "breathing.pattern.relax478.short"
         case .resonant: return "breathing.pattern.resonant.short"
+        case .custom: return "breathing.pattern.custom.short \(custom.label)"
         }
     }
 
@@ -56,6 +61,7 @@ enum BreathingPattern: String, CaseIterable, Identifiable, Codable {
         case .box: return "breathing.pattern.box.desc"
         case .relax478: return "breathing.pattern.relax478.desc"
         case .resonant: return "breathing.pattern.resonant.desc"
+        case .custom: return "breathing.pattern.custom.desc"
         }
     }
 
@@ -65,59 +71,18 @@ enum BreathingPattern: String, CaseIterable, Identifiable, Codable {
         case .box: return "square"
         case .relax478: return "moon.stars.fill"
         case .resonant: return "waveform.path"
+        case .custom: return "slider.horizontal.3"
         }
     }
 
-    /// Returns the duration in seconds for each phase of the breathing cycle.
-    func duration(for phase: BreathingPhase) -> TimeInterval {
+    /// Seconds of each phase. `custom` is the user's own rhythm, saved in `UserPreferences`.
+    func rhythm(custom: BreathingRhythm) -> BreathingRhythm {
         switch self {
-        case .paced:
-            switch phase {
-            case .inhale: return 4.0
-            case .holdIn: return 2.0
-            case .exhale: return 6.0
-            case .holdOut: return 2.0
-            }
-        case .box:
-            switch phase {
-            case .inhale: return 4.0
-            case .holdIn: return 4.0
-            case .exhale: return 4.0
-            case .holdOut: return 4.0
-            }
-        case .relax478:
-            switch phase {
-            case .inhale: return 4.0
-            case .holdIn: return 7.0
-            case .exhale: return 8.0
-            case .holdOut: return 0.0
-            }
-        case .resonant:
-            switch phase {
-            case .inhale: return 5.0
-            case .holdIn: return 0.0
-            case .exhale: return 5.0
-            case .holdOut: return 0.0
-            }
+        case .paced: return .standard
+        case .box: return BreathingRhythm(inhale: 4, holdIn: 4, exhale: 4, holdOut: 4)
+        case .relax478: return BreathingRhythm(inhale: 4, holdIn: 7, exhale: 8, holdOut: 0)
+        case .resonant: return BreathingRhythm(inhale: 5, holdIn: 0, exhale: 5, holdOut: 0)
+        case .custom: return custom
         }
-    }
-
-    /// First phase of every cycle.
-    var firstPhase: BreathingPhase {
-        BreathingPhase.allCases.first { duration(for: $0) > 0 } ?? .inhale
-    }
-
-    /// Phase that follows `phase`, skipping those this pattern doesn't use.
-    func nextPhase(after phase: BreathingPhase) -> BreathingPhase {
-        let phases = BreathingPhase.allCases
-        let start = phases.firstIndex(of: phase) ?? 0
-        return (1...phases.count)
-            .map { phases[(start + $0) % phases.count] }
-            .first { duration(for: $0) > 0 } ?? firstPhase
-    }
-
-    /// Total cycle duration in seconds.
-    var totalCycleDuration: TimeInterval {
-        BreathingPhase.allCases.reduce(0) { $0 + duration(for: $1) }
     }
 }

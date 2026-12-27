@@ -34,12 +34,12 @@ final class SessionFeaturesTests: XCTestCase {
     }
 
     func testPhasesFollowTheCycleAndSkipUnusedOnes() {
-        XCTAssertEqual(BreathingPattern.box.nextPhase(after: .exhale), .holdOut)
-        XCTAssertEqual(BreathingPattern.box.nextPhase(after: .holdOut), .inhale)
-        XCTAssertEqual(BreathingPattern.relax478.nextPhase(after: .exhale), .inhale)
-        XCTAssertEqual(BreathingPattern.resonant.nextPhase(after: .inhale), .exhale)
+        XCTAssertEqual(BreathingPattern.box.rhythm(custom: .standard).nextPhase(after: .exhale), .holdOut)
+        XCTAssertEqual(BreathingPattern.box.rhythm(custom: .standard).nextPhase(after: .holdOut), .inhale)
+        XCTAssertEqual(BreathingPattern.relax478.rhythm(custom: .standard).nextPhase(after: .exhale), .inhale)
+        XCTAssertEqual(BreathingPattern.resonant.rhythm(custom: .standard).nextPhase(after: .inhale), .exhale)
         for pattern in BreathingPattern.allCases {
-            XCTAssertEqual(pattern.firstPhase, .inhale)
+            XCTAssertEqual(pattern.rhythm(custom: .standard).nextPhase(after: .holdOut), .inhale)
         }
     }
 

@@ -24,12 +24,17 @@ struct GuidedBreathingView: View {
     @State private var sessionID = UUID()
     /// Length of the timed session that has just ended, while its summary is on screen.
     @State private var completedSeconds: TimeInterval?
+    @State private var isEditingRhythm = false
 
     // @State keeps one player across re-renders: the gesture and the phase loop must drive the same instance
     @State private var hapticPlayer = BreathingHapticPlayer()
 
     private var activePattern: BreathingPattern {
         appState.preferences.selectedBreathingPattern
+    }
+
+    private var activeRhythm: BreathingRhythm {
+        appState.preferences.activeBreathingRhythm
     }
 
     private var sessionLength: BreathingSessionLength {
@@ -138,7 +143,11 @@ struct GuidedBreathingView: View {
             }
         }
         .onChange(of: appState.breathingRequestID) { _ in
+            isEditingRhythm = false
             restartSession()
+        }
+        .sheet(isPresented: $isEditingRhythm, onDismiss: finishEditingRhythm) {
+            CustomRhythmSheet(rhythm: $appState.preferences.customBreathingRhythm)
         }
         .onDisappear {
             stopSession()
@@ -205,12 +214,16 @@ struct GuidedBreathingView: View {
                                 }
                             }
                         }
+                        Divider()
+                        Button(action: editRhythm) {
+                            Label("breathing.custom.edit", systemImage: "slider.horizontal.3")
+                        }
                     } label: {
                         HStack(spacing: 7) {
                             Image(systemName: activePattern.iconName)
                                 .font(.system(.footnote, weight: .semibold))
                                 .foregroundStyle(phaseGradient)
-                            Text(activePattern.shortNameKey)
+                            Text(activePattern.shortName(custom: appState.preferences.customBreathingRhythm))
                                 .font(.system(.footnote, design: .rounded, weight: .semibold))
                                 .foregroundColor(.white)
                                 .lineLimit(1)
@@ -456,7 +469,7 @@ struct GuidedBreathingView: View {
         circleScale = reduceMotion ? 0.75 : 0.4
         sessionID = UUID()
         keepScreenAwake(sessionLength.isTimed)
-        startPhase(activePattern.firstPhase)
+        startPhase(activeRhythm.firstPhase)
     }
 
     /// Saves what has been breathed so far and starts again.
@@ -494,7 +507,7 @@ struct GuidedBreathingView: View {
                 circleScale = 0.75
             }
         } else {
-            let phaseDuration = activePattern.duration(for: phase)
+            let phaseDuration = activeRhythm.duration(for: phase)
             let targetScale: CGFloat = (phase == .inhale || phase == .holdIn) ? 1.0 : 0.4
             withAnimation(.easeInOut(duration: max(0.05, phaseDuration))) {
                 circleScale = targetScale
@@ -510,11 +523,11 @@ struct GuidedBreathingView: View {
             displayedMindfulSeconds = elapsedWholeSeconds
         }
 
-        let duration = max(0.1, activePattern.duration(for: currentPhase))
+        let duration = max(0.1, activeRhythm.duration(for: currentPhase))
         let phaseElapsed = now.timeIntervalSince(phaseStartTime)
         if phaseElapsed >= duration {
-            let next = activePattern.nextPhase(after: currentPhase)
-            if next == activePattern.firstPhase, sessionLength.isReached(elapsed: sessionClock.elapsed(at: now)) {
+            let next = activeRhythm.nextPhase(after: currentPhase)
+            if next == activeRhythm.firstPhase, sessionLength.isReached(elapsed: sessionClock.elapsed(at: now)) {
                 completeSession()
                 return
             }
@@ -523,7 +536,7 @@ struct GuidedBreathingView: View {
 
         // Send continuous haptic parameter updates if finger is holding the screen
         if isTouchingCanvas {
-            let activeDuration = max(0.1, activePattern.duration(for: currentPhase))
+            let activeDuration = max(0.1, activeRhythm.duration(for: currentPhase))
             let progress = min(1.0, max(0.0, now.timeIntervalSince(phaseStartTime) / activeDuration))
             switch currentPhase {
             case .inhale:
@@ -540,6 +553,7 @@ struct GuidedBreathingView: View {
 
     private func selectPattern(_ pattern: BreathingPattern) {
         appState.preferences.selectedBreathingPattern = pattern
+        SharedDataManager.sync(from: appState.preferences)
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) {
@@ -547,8 +561,20 @@ struct GuidedBreathingView: View {
         }
         Task { @MainActor in
             guard !isSessionFinished else { return }
-            startPhase(pattern.firstPhase)
+            startPhase(activeRhythm.firstPhase)
         }
+    }
+
+    /// Pauses the session while the user adjusts their own rhythm.
+    private func editRhythm() {
+        appState.preferences.selectedBreathingPattern = .custom
+        pauseSession()
+        isEditingRhythm = true
+    }
+
+    private func finishEditingRhythm() {
+        SharedDataManager.sync(from: appState.preferences)
+        resumeSession()
     }
 
     private func selectLength(_ minutes: Int) {
@@ -580,10 +606,10 @@ struct GuidedBreathingView: View {
     }
 
     private func resumeSession() {
-        guard !isSessionFinished, !sessionClock.isRunning else { return }
+        guard !isSessionFinished, !isEditingRhythm, !sessionClock.isRunning else { return }
         sessionClock.resume()
         keepScreenAwake(sessionLength.isTimed)
-        startPhase(activePattern.firstPhase)
+        startPhase(activeRhythm.firstPhase)
     }
 
     private func finishSessionAndDismiss() {

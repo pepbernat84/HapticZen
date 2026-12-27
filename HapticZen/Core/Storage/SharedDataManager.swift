@@ -14,6 +14,7 @@ public struct SharedDataManager {
         static let dailyMindfulSeconds = "dailyMindfulSeconds"
         static let dailyGoalMinutes = "dailyGoalMinutes"
         static let selectedBreathingPattern = "selectedBreathingPattern"
+        static let customBreathingLabel = "customBreathingLabel"
         static let selectedTextureID = "selectedTextureID"
         static let lastSavedDate = "lastSavedDate"
         static let currentStreakDays = "currentStreakDays"
@@ -97,6 +98,7 @@ public struct SharedDataManager {
         preferences.dailyMindfulSeconds = syncedSeconds
         sharedDefaults.set(max(1, preferences.dailyGoalMinutes), forKey: Keys.dailyGoalMinutes)
         sharedDefaults.set(preferences.selectedBreathingPattern.rawValue, forKey: Keys.selectedBreathingPattern)
+        sharedDefaults.set(preferences.customBreathingRhythm.label, forKey: Keys.customBreathingLabel)
         sharedDefaults.set(preferences.selectedTexture.id, forKey: Keys.selectedTextureID)
         sharedDefaults.set(now.timeIntervalSince1970, forKey: Keys.lastSavedDate)
         reloadWidgets()

@@ -94,6 +94,9 @@ struct HapticZenWidgetProvider: TimelineProvider {
         case "box": patternShortKey = "breathing.pattern.box.short"
         case "relax478": patternShortKey = "breathing.pattern.relax478.short"
         case "resonant": patternShortKey = "breathing.pattern.resonant.short"
+        case "custom":
+            let label = defaults.string(forKey: "customBreathingLabel") ?? "4-2-6-2"
+            patternShortKey = "breathing.pattern.custom.short \(label)"
         default: patternShortKey = "breathing.pattern.paced.short"
         }
 

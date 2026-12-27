@@ -46,11 +46,7 @@ struct HapticZenApp: App {
         case .active:
             HapticEngine.shared.start()
             AudioEngine.shared.start()
-            AudioEngine.shared.updateSoundscape(
-                soundscape: appState.preferences.selectedSoundscape,
-                volume: appState.preferences.soundscapeVolume,
-                preferences: appState.preferences
-            )
+            AudioEngine.shared.updateSoundscapes(preferences: appState.preferences)
             SharedDataManager.sync(from: appState.preferences)
             Task { await DailyReminder.sync(with: appState.preferences) }
         case .background, .inactive:

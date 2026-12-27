@@ -2,13 +2,27 @@ import AVFoundation
 import Foundation
 import UIKit
 
+/// One background soundscape. Two layers can play at the same time.
+@MainActor
+final class AmbientLayer {
+    let node = AVAudioPlayerNode()
+    fileprivate(set) var soundscapeID: String?
+
+    fileprivate func stop() {
+        node.stop()
+        soundscapeID = nil
+    }
+}
+
 @MainActor
 class AudioEngine {
     static let shared = AudioEngine()
 
     private(set) var audioEngine = AVAudioEngine()
     private var playerNode = AVAudioPlayerNode()
-    private var ambientPlayerNode = AVAudioPlayerNode()
+    private(set) var ambientLayers = [AmbientLayer(), AmbientLayer()]
+    /// Goes from 1 to 0 at the end of the sleep timer.
+    private var ambientFade: Float = 1
     private var varispeed = AVAudioUnitVarispeed()
     private var eq = AVAudioUnitEQ(numberOfBands: 1)
     private var reverb = AVAudioUnitReverb()
@@ -16,7 +30,6 @@ class AudioEngine {
     /// Always read from the engine: the system can stop it on its own (calls, route changes).
     private var isRunning: Bool { audioEngine.isRunning }
     private let player = AudioPlayer()
-    private var activeSoundscapeID: String?
     private weak var cachedPreferences: UserPreferences?
     private var observers: [AnyObject] = []
 
@@ -62,7 +75,7 @@ class AudioEngine {
         audioEngine.attach(eq)
         audioEngine.attach(varispeed)
         audioEngine.attach(reverb)
-        audioEngine.attach(ambientPlayerNode)
+        ambientLayers.forEach { audioEngine.attach($0.node) }
 
         // Graph: playerNode -> eq -> varispeed -> reverb -> mainMixerNode
         // Passing format: nil allows nodes to dynamically negotiate buffer formats without mismatch crashes
@@ -71,7 +84,9 @@ class AudioEngine {
         audioEngine.connect(varispeed, to: reverb, format: nil)
         audioEngine.connect(reverb, to: audioEngine.mainMixerNode, format: nil)
         
-        audioEngine.connect(ambientPlayerNode, to: audioEngine.mainMixerNode, format: nil)
+        for layer in ambientLayers {
+            audioEngine.connect(layer.node, to: audioEngine.mainMixerNode, format: nil)
+        }
     }
 
     private func setupNotificationObservers() {
@@ -165,7 +180,7 @@ class AudioEngine {
         // Media services reset invalidates all existing AVAudioEngine and AVAudioNode instances
         audioEngine = AVAudioEngine()
         playerNode = AVAudioPlayerNode()
-        ambientPlayerNode = AVAudioPlayerNode()
+        ambientLayers = [AmbientLayer(), AmbientLayer()]
         varispeed = AVAudioUnitVarispeed()
         eq = AVAudioUnitEQ(numberOfBands: 1)
         reverb = AVAudioUnitReverb()
@@ -180,8 +195,8 @@ class AudioEngine {
                 try? AVAudioSession.sharedInstance().setActive(true)
             }
             try audioEngine.start()
-            if let prefs = cachedPreferences, prefs.isAudioEnabled, prefs.selectedSoundscape != .none {
-                updateSoundscape(soundscape: prefs.selectedSoundscape, volume: prefs.soundscapeVolume, preferences: prefs)
+            if let prefs = cachedPreferences {
+                updateSoundscapes(preferences: prefs)
             }
         } catch {
             print("Failed to start AVAudioEngine: \(error)")
@@ -196,6 +211,7 @@ class AudioEngine {
         sleepTimerTask = nil
         sleepTimerMinutes = 0
         sleepTimerEndDate = nil
+        ambientFade = 1
         if let prefs = cachedPreferences, prefs.sleepTimerMinutes != 0 {
             prefs.sleepTimerMinutes = 0
         }
@@ -206,7 +222,7 @@ class AudioEngine {
     /// playing (including with the screen locked) until the timer ends; everything else stops.
     func suspendForBackground() {
         // Checks the selection, not the node: a call may have already paused playback at this point
-        let hasSoundscape = cachedPreferences.map { $0.isAudioEnabled && $0.selectedSoundscape != .none } ?? false
+        let hasSoundscape = cachedPreferences.map { !$0.activeSoundscapes.isEmpty } ?? false
         if isSleepTimerActive && hasSoundscape {
             stopContinuousClip()
         } else {
@@ -217,8 +233,7 @@ class AudioEngine {
     /// Stops the engine and its nodes without touching the sleep timer.
     private func pausePlayback() {
         player.stop(playerNode: playerNode)
-        ambientPlayerNode.stop()
-        activeSoundscapeID = nil
+        ambientLayers.forEach { $0.stop() }
         audioEngine.stop()
     }
 
@@ -250,13 +265,12 @@ class AudioEngine {
         player.stop(playerNode: playerNode)
     }
 
-    func updateSoundscape(soundscape: Soundscape, volume: Double, preferences: UserPreferences) {
+    /// Plays the soundscapes chosen in the preferences, one per ambient layer.
+    func updateSoundscapes(preferences: UserPreferences) {
         cachedPreferences = preferences
-        guard preferences.isAudioEnabled && soundscape != .none else {
-            if ambientPlayerNode.isPlaying {
-                ambientPlayerNode.stop()
-            }
-            activeSoundscapeID = nil
+        let active = preferences.activeSoundscapes
+        guard !active.isEmpty else {
+            ambientLayers.forEach { $0.stop() }
             return
         }
 
@@ -265,17 +279,29 @@ class AudioEngine {
         }
         guard isRunning else { return }
 
-        ambientPlayerNode.volume = Float(volume)
-
-        if activeSoundscapeID != soundscape.id || !ambientPlayerNode.isPlaying {
-            ambientPlayerNode.stop()
-            if let buffer = player.getAmbientBuffer(for: soundscape) {
-                ambientPlayerNode.scheduleBuffer(buffer, at: nil, options: .loops, completionHandler: nil)
-                ambientPlayerNode.play()
-                activeSoundscapeID = soundscape.id
-            } else {
-                activeSoundscapeID = nil
+        for (index, layer) in ambientLayers.enumerated() {
+            guard index < active.count else {
+                layer.stop()
+                continue
             }
+            let (soundscape, volume) = active[index]
+            layer.node.volume = Float(volume) * ambientFade
+            guard layer.soundscapeID != soundscape.id || !layer.node.isPlaying else { continue }
+            layer.stop()
+            if let buffer = player.getAmbientBuffer(for: soundscape) {
+                layer.node.scheduleBuffer(buffer, at: nil, options: .loops, completionHandler: nil)
+                layer.node.play()
+                layer.soundscapeID = soundscape.id
+            }
+        }
+    }
+
+    /// Applies the sleep timer's fade to every layer, on top of the volume of each one.
+    private func setAmbientFade(_ fade: Float) {
+        ambientFade = fade
+        guard let active = cachedPreferences?.activeSoundscapes else { return }
+        for (layer, item) in zip(ambientLayers, active) {
+            layer.node.volume = Float(item.volume) * fade
         }
     }
 
@@ -287,11 +313,11 @@ class AudioEngine {
         if let prefs = preferences {
             cachedPreferences = prefs
         }
+        setAmbientFade(1)
 
         guard minutes > 0 else {
             sleepTimerMinutes = 0
             sleepTimerEndDate = nil
-            ambientPlayerNode.volume = Float((preferences ?? cachedPreferences)?.soundscapeVolume ?? 0.4)
             return
         }
 
@@ -312,20 +338,18 @@ class AudioEngine {
 
             let steps = 20
             let stepDuration = fadeDuration / Double(steps)
-            let initialVolume = self.ambientPlayerNode.volume
 
             for step in 1...steps {
                 guard !Task.isCancelled else { return }
-                let remainingRatio = Float(steps - step) / Float(steps)
-                self.ambientPlayerNode.volume = initialVolume * remainingRatio
+                self.setAmbientFade(Float(steps - step) / Float(steps))
                 if stepDuration > 0 {
                     try? await Task.sleep(nanoseconds: UInt64(stepDuration * 1_000_000_000))
                 }
             }
             guard !Task.isCancelled else { return }
 
-            self.ambientPlayerNode.stop()
-            self.activeSoundscapeID = nil
+            self.ambientLayers.forEach { $0.stop() }
+            self.ambientFade = 1
             self.sleepTimerMinutes = 0
             self.sleepTimerEndDate = nil
             (preferences ?? self.cachedPreferences)?.sleepTimerMinutes = 0

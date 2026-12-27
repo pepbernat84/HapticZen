@@ -15,6 +15,8 @@ class UserPreferences: ObservableObject {
         static let audioPitchSensitivity = "audioPitchSensitivity"
         static let selectedSoundscapeID = "selectedSoundscapeID"
         static let soundscapeVolume = "soundscapeVolume"
+        static let secondSoundscapeID = "secondSoundscapeID"
+        static let secondSoundscapeVolume = "secondSoundscapeVolume"
         static let isHapticsEnabled = "isHapticsEnabled"
         static let isAudioEnabled = "isAudioEnabled"
         static let isHealthKitTrackingEnabled = "isHealthKitTrackingEnabled"
@@ -57,6 +59,15 @@ class UserPreferences: ObservableObject {
 
     @Published var soundscapeVolume: Double {
         didSet { defaults.set(soundscapeVolume, forKey: Keys.soundscapeVolume) }
+    }
+
+    /// Optional soundscape mixed with the main one.
+    @Published var secondSoundscapeID: String {
+        didSet { defaults.set(secondSoundscapeID, forKey: Keys.secondSoundscapeID) }
+    }
+
+    @Published var secondSoundscapeVolume: Double {
+        didSet { defaults.set(secondSoundscapeVolume, forKey: Keys.secondSoundscapeVolume) }
     }
 
     @Published var isHapticsEnabled: Bool {
@@ -146,6 +157,8 @@ class UserPreferences: ObservableObject {
         self.soundscapeVolume = defaults.object(forKey: Keys.soundscapeVolume) != nil
             ? defaults.double(forKey: Keys.soundscapeVolume)
             : 0.4
+        self.secondSoundscapeID = defaults.string(forKey: Keys.secondSoundscapeID) ?? Soundscape.none.id
+        self.secondSoundscapeVolume = defaults.object(forKey: Keys.secondSoundscapeVolume) as? Double ?? 0.3
         self.isHapticsEnabled = defaults.object(forKey: Keys.isHapticsEnabled) != nil
             ? defaults.bool(forKey: Keys.isHapticsEnabled)
             : true
@@ -215,6 +228,20 @@ class UserPreferences: ObservableObject {
         set {
             selectedSoundscapeID = newValue.id
         }
+    }
+
+    var secondSoundscape: Soundscape {
+        Soundscape.allSoundscapes.first { $0.id == secondSoundscapeID } ?? .none
+    }
+
+    /// Soundscapes that should be playing, with their volumes. The second one only plays along with the first.
+    var activeSoundscapes: [(soundscape: Soundscape, volume: Double)] {
+        guard isAudioEnabled, selectedSoundscape != .none else { return [] }
+        var active = [(soundscape: selectedSoundscape, volume: soundscapeVolume)]
+        if secondSoundscape != .none, secondSoundscape != selectedSoundscape {
+            active.append((soundscape: secondSoundscape, volume: secondSoundscapeVolume))
+        }
+        return active
     }
 
     var preferredVisualStyle: VisualStyle? {

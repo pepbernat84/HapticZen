@@ -68,6 +68,24 @@ final class UserPreferencesTests: XCTestCase {
         XCTAssertEqual(prefs.selectedBreathingPattern, .resonant)
     }
 
+    func testSecondSoundscapeOnlyPlaysWithTheFirst() throws {
+        let suite = "secondSoundscapeTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let prefs = UserPreferences(defaults: defaults)
+        XCTAssertTrue(prefs.activeSoundscapes.isEmpty)
+
+        prefs.secondSoundscapeID = Soundscape.nightRain.id
+        XCTAssertTrue(prefs.activeSoundscapes.isEmpty)
+        prefs.selectedSoundscape = .tibetanBowls
+        XCTAssertEqual(prefs.activeSoundscapes.map(\.soundscape), [.tibetanBowls, .nightRain])
+        prefs.selectedSoundscape = .nightRain
+        XCTAssertEqual(prefs.activeSoundscapes.map(\.soundscape), [.nightRain])
+        prefs.isAudioEnabled = false
+        XCTAssertTrue(prefs.activeSoundscapes.isEmpty)
+        XCTAssertEqual(UserPreferences(defaults: defaults).secondSoundscape, .nightRain)
+    }
+
     func testSoundscapeSwitching() {
         let prefs = UserPreferences(defaults: testDefaults)
         prefs.selectedSoundscape = .zenGarden

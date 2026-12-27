@@ -107,6 +107,31 @@ struct SettingsView: View {
                                 Divider().background(Color.white.opacity(0.08))
 
                                 glassPicker(
+                                    icon: "square.2.layers.3d.fill",
+                                    accent: .zenGlow,
+                                    title: "settings.soundscape.second",
+                                    selection: $appState.preferences.secondSoundscapeID,
+                                    selectionTitle: appState.preferences.secondSoundscape.titleKey
+                                ) {
+                                    ForEach(Soundscape.allCases.filter { $0 == .none || $0.id != appState.preferences.selectedSoundscapeID }) { soundscape in
+                                        Text(soundscape.titleKey).tag(soundscape.id)
+                                    }
+                                }
+
+                                if appState.preferences.secondSoundscape != .none {
+                                    sliderRow(
+                                        icon: "speaker.wave.1.fill",
+                                        accent: .zenGlow,
+                                        title: "settings.soundscape.second.volume",
+                                        value: $appState.preferences.secondSoundscapeVolume,
+                                        range: 0.0...1.0,
+                                        step: 0.05
+                                    )
+                                }
+
+                                Divider().background(Color.white.opacity(0.08))
+
+                                glassPicker(
                                     icon: "moon.zzz.fill",
                                     accent: .zenAuroraViolet,
                                     title: "settings.soundscape.sleepTimer",
@@ -310,13 +335,23 @@ struct SettingsView: View {
         .onChange(of: appState.preferences.isAudioEnabled) { _ in
             updateAudioEngineSoundscape()
         }
-        .onChange(of: appState.preferences.selectedSoundscapeID) { _ in
+        .onChange(of: appState.preferences.selectedSoundscapeID) { id in
+            // The same sound can't be mixed with itself
+            if appState.preferences.secondSoundscapeID == id {
+                appState.preferences.secondSoundscapeID = Soundscape.none.id
+            }
             updateAudioEngineSoundscape()
         }
         .onChange(of: appState.preferences.audioVolume) { _ in
             updateAudioEngineSoundscape()
         }
         .onChange(of: appState.preferences.soundscapeVolume) { _ in
+            updateAudioEngineSoundscape()
+        }
+        .onChange(of: appState.preferences.secondSoundscapeID) { _ in
+            updateAudioEngineSoundscape()
+        }
+        .onChange(of: appState.preferences.secondSoundscapeVolume) { _ in
             updateAudioEngineSoundscape()
         }
         .onChange(of: appState.preferences.sleepTimerMinutes) { minutes in
@@ -514,11 +549,7 @@ struct SettingsView: View {
     }
 
     private func updateAudioEngineSoundscape() {
-        AudioEngine.shared.updateSoundscape(
-            soundscape: appState.preferences.selectedSoundscape,
-            volume: appState.preferences.soundscapeVolume,
-            preferences: appState.preferences
-        )
+        AudioEngine.shared.updateSoundscapes(preferences: appState.preferences)
     }
 
     private func styleTitle(_ style: VisualStyle) -> LocalizedStringKey {

@@ -131,10 +131,33 @@ final class AudioTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "AudioTests.\(UUID().uuidString)"))
         let preferences = UserPreferences(defaults: defaults)
         preferences.selectedSoundscape = .tibetanBowls
+        preferences.soundscapeVolume = 0.1
         engine.stop()
-        engine.updateSoundscape(soundscape: .tibetanBowls, volume: 0.1, preferences: preferences)
+        engine.updateSoundscapes(preferences: preferences)
         try XCTSkipUnless(engine.audioEngine.isRunning, "No audio output available")
         return (engine, preferences)
+    }
+
+    @MainActor
+    func testTwoSoundscapesPlayTogetherWithTheirOwnVolume() throws {
+        let (engine, preferences) = try startSoundscape()
+        XCTAssertEqual(engine.ambientLayers.map(\.soundscapeID), [Soundscape.tibetanBowls.id, nil])
+
+        preferences.secondSoundscapeID = Soundscape.nightRain.id
+        preferences.secondSoundscapeVolume = 0.2
+        engine.updateSoundscapes(preferences: preferences)
+        XCTAssertEqual(engine.ambientLayers.map(\.soundscapeID), [Soundscape.tibetanBowls.id, Soundscape.nightRain.id])
+        XCTAssertTrue(engine.ambientLayers.allSatisfy { $0.node.isPlaying })
+        XCTAssertEqual(engine.ambientLayers[0].node.volume, 0.1, accuracy: 0.001)
+        XCTAssertEqual(engine.ambientLayers[1].node.volume, 0.2, accuracy: 0.001)
+
+        preferences.secondSoundscapeID = Soundscape.none.id
+        engine.updateSoundscapes(preferences: preferences)
+        XCTAssertTrue(engine.ambientLayers[0].node.isPlaying)
+        XCTAssertFalse(engine.ambientLayers[1].node.isPlaying)
+
+        engine.stop()
+        XCTAssertFalse(engine.ambientLayers[0].node.isPlaying)
     }
 
     @MainActor

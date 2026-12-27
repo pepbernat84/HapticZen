@@ -215,3 +215,54 @@ Thank you for reviewing Haptic Zen!
 5. In-App Purchases:
    Two Non-Consumable texture packs (com.hapticzen.pack.mechanical and com.hapticzen.pack.nature) and a Restore Purchases button are accessible under Menu -> Store (or by tapping any locked texture).
 ```
+
+---
+
+## 6. Novetats de la versió 1.1 (*What's New in This Version*)
+
+Camp «Novetats» de la fitxa de la versió *(màx. 4000 caràcters)*. No s'hi esmenta la petició de valoració.
+
+### 🟡 Català (`ca`)
+
+```text
+Aquesta versió t'ajuda a convertir la calma en un hàbit.
+
+• Sessions amb durada: respira 1, 3, 5 o 10 minuts. La sessió s'acaba suaument, al final d'una respiració, i et mostra un resum del dia.
+• Historial: consulta els teus minuts dels últims 7 o 30 dies, la mitjana diària i la ratxa més llarga.
+• Recordatori diari: tria l'hora i rep un avís per fer una pausa. Està desactivat fins que tu l'activis.
+• Dreceres i Siri: comença a respirar des de l'app Dreceres, o amb la veu en els idiomes que Siri admet.
+
+També hem corregit el menú de respiració, que a mitja pantalla podia quedar tallat.
+
+Com sempre, sense comptes ni anuncis: l'historial es queda al teu iPhone.
+```
+
+### 🔴 Castellà (`es-ES`)
+
+```text
+Esta versión te ayuda a convertir la calma en un hábito.
+
+• Sesiones con duración: respira 1, 3, 5 o 10 minutos. La sesión termina con suavidad, al final de una respiración, y te muestra un resumen del día.
+• Historial: consulta tus minutos de los últimos 7 o 30 días, la media diaria y la racha más larga.
+• Recordatorio diario: elige la hora y recibe un aviso para hacer una pausa. Está desactivado hasta que tú lo actives.
+• Siri y Atajos: di «Empieza a respirar con Haptic Zen» o inicia una sesión desde la app Atajos.
+
+También hemos corregido el menú de respiración, que a media pantalla podía quedar cortado.
+
+Como siempre, sin cuentas ni anuncios: el historial se queda en tu iPhone.
+```
+
+### 🔵 Anglès (`en-US`)
+
+```text
+This update helps you turn calm into a habit.
+
+• Timed sessions: breathe for 1, 3, 5 or 10 minutes. Each session ends gently, at the end of a breath, and shows a summary of your day.
+• History: see your minutes for the last 7 or 30 days, your daily average and your longest streak.
+• Daily reminder: pick a time and get a nudge to take a break. It stays off until you turn it on.
+• Siri and Shortcuts: say “Start breathing with Haptic Zen” or start a session from the Shortcuts app.
+
+We also fixed the breathing menu, which could be cut off at half screen.
+
+As always, no accounts and no ads: your history stays on your iPhone.
+```

@@ -30,7 +30,7 @@ Aquest valor es conservarà automàticament en futures regeneracions de `project
 
 ## 2. Fitxes Localitzades (App Store Connect)
 
-> Les descripcions ja inclouen les funcions de la 1.1: no les publiquis abans que surti aquesta versió. Les de la 1.0 són al commit `4648ff4`.
+> Les descripcions ja inclouen les funcions de la 1.2: no les publiquis abans que surti aquesta versió. Les de la 1.1 són al commit `a723dd3` i les de la 1.0, al `4648ff4`.
 
 > Nota: App Store Connect suporta català dins l'idioma **Catalan** (`ca`), espanyol dins **Spanish (Spain)** (`es-ES`), i anglès dins **English (U.S.)** / **English (U.K.)** (`en-US`).
 
@@ -57,17 +57,21 @@ Aquest valor es conservarà automàticament en futures regeneracions de `project
   • Engranatges (Gears) — Paquet Mecànic
   • Pluja intensa (Heavy Rain) — Paquet Natural
   • Trepitjant neu (Stepping Snow) — Paquet Natural
+  • Onades de mar (Ocean Waves) — Paquet Elements
+  • Foc de llenya (Campfire) — Paquet Elements
 
   RESPIRACIÓ GUIADA HÀPTICA
-  Tanca els ulls i segueix el ritme amb el dit sobre la pantalla. El motor hàptic modula la intensitat de forma progressiva per guiar cada fase de quatre tècniques conegudes:
+  Tanca els ulls i segueix el ritme amb el dit sobre la pantalla. El motor hàptic modula la intensitat de forma progressiva per guiar cada fase de quatre tècniques conegudes, o del teu propi ritme:
   • Calma 4-2-6-2 (Paced) per activar la resposta parasimpàtica
   • Respiració quadrada 4-4-4-4 (Box Breathing) per a concentració
   • Tècnica 4-7-8 per a relaxació profunda i descans
   • Coherència cardíaca 5-5 per a equilibri HRV
+  • El meu ritme: tria tu els segons de cada fase
   Tria una sessió d'1, 3, 5 o 10 minuts, amb un resum del dia al final, o respira sense límit.
 
   PAISATGES SONORS I PERSONALITZACIÓ
   • 5 paisatges sonors continus generats en estèreo (Jardí Zen, Ressonància Còsmica, Bols Tibetans, Rierol del Bosc i Pluja Nocturna).
+  • Barreja dos paisatges alhora, cadascun amb el seu volum.
   • Ajust fi d'intensitat hàptica, nitidesa, volum, sensibilitat tonal i estil visual (Ones, Partícules o Ombra).
   • Objectiu diari personalitzable (de 5 a 60 minuts) sincronitzat amb els widgets de la pantalla d'inici i de bloqueig.
   • Integració opcional amb Apple Health (Mindful Minutes).
@@ -106,17 +110,21 @@ Aquest valor es conservarà automàticament en futures regeneracions de `project
   • Engranajes (Gears) — Paquete Mecánico
   • Lluvia intensa (Heavy Rain) — Paquete Naturaleza
   • Pisando nieve (Stepping Snow) — Paquete Naturaleza
+  • Olas del mar (Ocean Waves) — Paquete Elementos
+  • Fuego de leña (Campfire) — Paquete Elementos
 
   RESPIRACIÓN GUIADA HÁPTICA
-  Cierra los ojos y sigue el ritmo con el dedo sobre la pantalla. El motor háptico modula la intensidad de forma progresiva en cada fase de cuatro técnicas conocidas:
+  Cierra los ojos y sigue el ritmo con el dedo sobre la pantalla. El motor háptico modula la intensidad de forma progresiva en cada fase de cuatro técnicas conocidas, o de tu propio ritmo:
   • Calma 4-2-6-2 para activar el sistema parasimpático
   • Respiración cuadrada 4-4-4-4 (Box Breathing) para concentración
   • Técnica 4-7-8 para relajación profunda y descanso
   • Coherencia cardíaca 5-5 para equilibrio HRV
+  • Mi ritmo: elige tú los segundos de cada fase
   Elige una sesión de 1, 3, 5 o 10 minutos, con un resumen del día al final, o respira sin límite.
 
   PAISAJES SONOROS Y PERSONALIZACIÓN
   • 5 paisajes sonoros continuos en estéreo (Jardín Zen, Resonancia Cósmica, Cuencos Tibetanos, Arroyo del Bosque y Lluvia Nocturna).
+  • Mezcla dos paisajes a la vez, cada uno con su volumen.
   • Ajuste fino de intensidad háptica, nitidez, volumen, sensibilidad tonal y estilo visual (Ondas, Partículas o Sombra).
   • Objetivo diario personalizable (de 5 a 60 minutos) sincronizado con los widgets de pantalla de inicio y bloqueo.
   • Integración opcional con Apple Health (Mindful Minutes).
@@ -155,17 +163,21 @@ Aquest valor es conservarà automàticament en futures regeneracions de `project
   • Gears — Mechanical Pack
   • Heavy Rain — Nature Pack
   • Stepping Snow — Nature Pack
+  • Ocean Waves — Elements Pack
+  • Campfire — Elements Pack
 
   HAPTIC-GUIDED BREATHING
-  Close your eyes and rest a finger on the breathing sphere. Continuous haptic modulation guides every inhale, hold, and exhale across four well-known techniques:
+  Close your eyes and rest a finger on the breathing sphere. Continuous haptic modulation guides every inhale, hold, and exhale across four well-known techniques, or your own rhythm:
   • Paced 4-2-6-2 for parasympathetic calming
   • Box Breathing 4-4-4-4 for focus and emotional balance
   • 4-7-8 Relaxation for deep calm and sleep readiness
   • Resonant Coherence 5-5 for Heart Rate Variability coherence
+  • My Rhythm: choose the seconds of each phase yourself
   Choose a 1, 3, 5 or 10 minute session, with a summary of your day at the end, or breathe with no limit.
 
   AMBIENT SOUNDSCAPES & PERSONALIZATION
   • 5 seamless stereo soundscapes (Zen Garden, Cosmic Resonance, Tibetan Bowls, Forest Stream, and Night Rain).
+  • Mix two soundscapes at once, each with its own volume.
   • Fine-tune haptic intensity, sharpness, audio volume, pitch response, and visual style (Ripple, Particles, or Shadow).
   • Customizable daily mindful goal (5–60 minutes) synced live to Home Screen and Lock Screen widgets.
   • Optional Apple Health integration to save Mindful Minutes.
@@ -238,13 +250,18 @@ Thank you for reviewing Haptic Zen!
    The audio background mode keeps the ambient soundscape playing with the screen locked while the Sleep Timer is running. To test: Menu -> Settings -> choose a Soundscape, set the Sleep Timer to 5 minutes, and lock the device.
 
 5. In-App Purchases:
-   Two Non-Consumable texture packs (com.hapticzen.pack.mechanical and com.hapticzen.pack.nature) and a Restore Purchases button are accessible under Menu -> Store (or by tapping any locked texture).
+   Three Non-Consumable texture packs (com.hapticzen.pack.mechanical, com.hapticzen.pack.nature and com.hapticzen.pack.elements) and a Restore Purchases button are accessible under Menu -> Store (or by tapping any locked texture).
 
 6. New in 1.1:
    - Timed sessions: Menu -> Breathing -> tap the timer at the top right and choose 1, 3, 5 or 10 minutes. The session ends when the current breath cycle finishes, up to about 20 seconds after the timer reaches zero, and then shows a summary.
    - History: Menu -> Settings -> History. It is empty until you complete some activity.
    - Daily reminder: Menu -> Settings -> Daily reminder. It is off by default, and notification permission is only requested when the user turns it on. It is a local notification; the app has no server.
    - Siri and Shortcuts: say "Start breathing with Haptic Zen", or open the Shortcuts app and choose Haptic Zen.
+
+7. New in 1.2:
+   - Custom breathing rhythm: Menu -> Breathing -> tap the pattern name at the top left and choose "Adjust My Rhythm". Inhale and exhale can be set from 2 to 12 seconds, and each pause from 0 to 10 seconds.
+   - Mixing soundscapes: Menu -> Settings -> choose an Ambient Soundscape, then a second one in "Mix With".
+   - Elements Pack: a new Non-Consumable purchase with two textures, Ocean Waves and Campfire, under Menu -> Store.
 ```
 
 ---
@@ -296,4 +313,44 @@ This update helps you turn calm into a habit.
 We also fixed the breathing menu, which could be cut off at half screen.
 
 As always, no accounts and no ads: your history stays on your iPhone.
+```
+
+---
+
+## 7. Novetats de la versió 1.2 (*What's New in This Version*)
+
+### 🟡 Català (`ca`)
+
+```text
+Més maneres de trobar la teva calma.
+
+• El meu ritme: tria els segons d'inhalar, mantenir, exhalar i descansar, i deixa't guiar al teu pas.
+• Barreja de sons: combina dos paisatges sonors, com bols tibetans i pluja nocturna, cadascun amb el seu volum.
+• Paquet Elements: dues textures noves, Onades de Mar i Foc de Llenya, amb so i vibració propis. Es compra a part, a la Botiga.
+
+Com sempre, sense comptes ni anuncis.
+```
+
+### 🔴 Castellà (`es-ES`)
+
+```text
+Más maneras de encontrar tu calma.
+
+• Mi ritmo: elige los segundos para inhalar, mantener, exhalar y descansar, y déjate guiar a tu paso.
+• Mezcla de sonidos: combina dos paisajes sonoros, como cuencos tibetanos y lluvia nocturna, cada uno con su volumen.
+• Paquete Elementos: dos texturas nuevas, Olas del Mar y Fuego de Leña, con sonido y vibración propios. Se compra aparte, en la Tienda.
+
+Como siempre, sin cuentas ni anuncios.
+```
+
+### 🔵 Anglès (`en-US`)
+
+```text
+More ways to find your calm.
+
+• My Rhythm: choose how many seconds to inhale, hold, exhale and rest, and be guided at your own pace.
+• Mix sounds: combine two soundscapes, such as Tibetan Bowls and Night Rain, each with its own volume.
+• Elements Pack: two new textures, Ocean Waves and Campfire, with their own sound and vibration. Sold separately in the Store.
+
+As always, no accounts and no ads.
 ```

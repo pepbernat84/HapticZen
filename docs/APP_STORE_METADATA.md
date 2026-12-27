@@ -30,6 +30,8 @@ Aquest valor es conservarà automàticament en futures regeneracions de `project
 
 ## 2. Fitxes Localitzades (App Store Connect)
 
+> Les descripcions ja inclouen les funcions de la 1.1: no les publiquis abans que surti aquesta versió. Les de la 1.0 són al commit `4648ff4`.
+
 > Nota: App Store Connect suporta català dins l'idioma **Catalan** (`ca`), espanyol dins **Spanish (Spain)** (`es-ES`), i anglès dins **English (U.S.)** / **English (U.K.)** (`en-US`).
 
 ### 🟡 Català (`ca`)
@@ -62,12 +64,18 @@ Aquest valor es conservarà automàticament en futures regeneracions de `project
   • Respiració quadrada 4-4-4-4 (Box Breathing) per a concentració
   • Tècnica 4-7-8 per a relaxació profunda i descans
   • Coherència cardíaca 5-5 per a equilibri HRV
+  Tria una sessió d'1, 3, 5 o 10 minuts, amb un resum del dia al final, o respira sense límit.
 
   PAISATGES SONORS I PERSONALITZACIÓ
   • 5 paisatges sonors continus generats en estèreo (Jardí Zen, Ressonància Còsmica, Bols Tibetans, Rierol del Bosc i Pluja Nocturna).
   • Ajust fi d'intensitat hàptica, nitidesa, volum, sensibilitat tonal i estil visual (Ones, Partícules o Ombra).
   • Objectiu diari personalitzable (de 5 a 60 minuts) sincronitzat amb els widgets de la pantalla d'inici i de bloqueig.
   • Integració opcional amb Apple Health (Mindful Minutes).
+
+  CONVERTEIX LA CALMA EN UN HÀBIT
+  • Historial dels últims 7 o 30 dies, amb la mitjana diària i la ratxa més llarga.
+  • Recordatori diari opcional, a l'hora que tu triïs.
+  • Accions per a l'app Dreceres i per a Siri, en els idiomes que Siri admet.
 
   PRIVADESA ABSOLUTA
   Sense comptes, sense anuncis i sense seguiment. Les teves preferències i el progrés diari es queden exclusivament al teu dispositiu.
@@ -105,12 +113,18 @@ Aquest valor es conservarà automàticament en futures regeneracions de `project
   • Respiración cuadrada 4-4-4-4 (Box Breathing) para concentración
   • Técnica 4-7-8 para relajación profunda y descanso
   • Coherencia cardíaca 5-5 para equilibrio HRV
+  Elige una sesión de 1, 3, 5 o 10 minutos, con un resumen del día al final, o respira sin límite.
 
   PAISAJES SONOROS Y PERSONALIZACIÓN
   • 5 paisajes sonoros continuos en estéreo (Jardín Zen, Resonancia Cósmica, Cuencos Tibetanos, Arroyo del Bosque y Lluvia Nocturna).
   • Ajuste fino de intensidad háptica, nitidez, volumen, sensibilidad tonal y estilo visual (Ondas, Partículas o Sombra).
   • Objetivo diario personalizable (de 5 a 60 minutos) sincronizado con los widgets de pantalla de inicio y bloqueo.
   • Integración opcional con Apple Health (Mindful Minutes).
+
+  CONVIERTE LA CALMA EN UN HÁBITO
+  • Historial de los últimos 7 o 30 días, con la media diaria y la racha más larga.
+  • Recordatorio diario opcional, a la hora que tú elijas.
+  • Empieza a respirar con Siri o desde la app Atajos.
 
   PRIVACIDAD ABSOLUTA
   Sin cuentas, sin anuncios y sin rastreadores. Tus preferencias y tu progreso diario permanecen exclusivamente en tu dispositivo.
@@ -148,12 +162,18 @@ Aquest valor es conservarà automàticament en futures regeneracions de `project
   • Box Breathing 4-4-4-4 for focus and emotional balance
   • 4-7-8 Relaxation for deep calm and sleep readiness
   • Resonant Coherence 5-5 for Heart Rate Variability coherence
+  Choose a 1, 3, 5 or 10 minute session, with a summary of your day at the end, or breathe with no limit.
 
   AMBIENT SOUNDSCAPES & PERSONALIZATION
   • 5 seamless stereo soundscapes (Zen Garden, Cosmic Resonance, Tibetan Bowls, Forest Stream, and Night Rain).
   • Fine-tune haptic intensity, sharpness, audio volume, pitch response, and visual style (Ripple, Particles, or Shadow).
   • Customizable daily mindful goal (5–60 minutes) synced live to Home Screen and Lock Screen widgets.
   • Optional Apple Health integration to save Mindful Minutes.
+
+  TURN CALM INTO A HABIT
+  • History for the last 7 or 30 days, with your daily average and longest streak.
+  • Optional daily reminder at the time you choose.
+  • Start breathing with Siri or from the Shortcuts app.
 
   PRIVATE BY DESIGN
   No accounts, no ads, no analytics SDKs. All preferences and daily mindfulness stats stay strictly on your device.
@@ -214,6 +234,12 @@ Thank you for reviewing Haptic Zen!
 
 5. In-App Purchases:
    Two Non-Consumable texture packs (com.hapticzen.pack.mechanical and com.hapticzen.pack.nature) and a Restore Purchases button are accessible under Menu -> Store (or by tapping any locked texture).
+
+6. New in 1.1:
+   - Timed sessions: Menu -> Breathing -> tap the timer at the top right and choose 1, 3, 5 or 10 minutes. The session ends when the current breath cycle finishes, up to about 20 seconds after the timer reaches zero, and then shows a summary.
+   - History: Menu -> Settings -> History. It is empty until you complete some activity.
+   - Daily reminder: Menu -> Settings -> Daily reminder. It is off by default, and notification permission is only requested when the user turns it on. It is a local notification; the app has no server.
+   - Siri and Shortcuts: say "Start breathing with Haptic Zen", or open the Shortcuts app and choose Haptic Zen.
 ```
 
 ---
